@@ -54,7 +54,6 @@ around any other technical protection measure. See the [DISCLAIMER](../DISCLAIME
 
 Not scheduled; contributions welcome.
 
-- Cancel running jobs from the PWA.
 - Per-user tokens (with names, so they can be revoked one by one) instead of one shared token.
 - Notifications when a download finishes (Web Push).
 - Persist jobs across restarts.

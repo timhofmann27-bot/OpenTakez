@@ -156,7 +156,8 @@ export async function mockApi(page: Page, overrides: Partial<Mock> = {}): Promis
           ...emptyCookie(platform),
           present: true,
           cookie_count: 7,
-          uploaded_at: new Date().toISOString(),
+          // Fixed so the evidence screenshots don't change with every run.
+          uploaded_at: '2026-10-22T09:00:00Z',
           earliest_expiry: '2027-03-01T00:00:00Z',
           domains: [`.${platform}.com`],
         }
