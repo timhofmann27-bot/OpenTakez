@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { updateSettings } from '../lib/settings'
-import type { JobView } from '../lib/jobs'
+import { type JobView, jobsStore } from '../lib/jobs'
 import { ApiError, api } from '../lib/api'
 import { historyStore } from '../lib/history'
 import { HistoryRow } from './HistoryRow'
@@ -23,7 +23,10 @@ const view = (job: Partial<JobView['job']>): JobView => ({
   },
 })
 
-beforeEach(() => updateSettings({ lang: 'en', token: '', serverUrl: '' }))
+beforeEach(() => {
+  updateSettings({ lang: 'en', token: '', serverUrl: '' })
+  jobsStore.set([])
+})
 afterEach(() => vi.restoreAllMocks())
 
 describe('JobRow', () => {
@@ -70,9 +73,9 @@ describe('JobRow', () => {
     expect(screen.getByRole('button', { name: /^Remove/ })).toHaveClass('min-h-11')
   })
 
-  it('aligns Remove with the text when it is the first action', () => {
+  it('aligns Cancel with the text when it is the first action', () => {
     render(<ul><JobRow view={view({ status: 'running', files: [] })} /></ul>)
-    expect(screen.getByRole('button', { name: /^Remove/ })).toHaveClass('-ml-3')
+    expect(screen.getByRole('button', { name: /^Cancel/ })).toHaveClass('-ml-3')
   })
 
   it('aligns Remove under a multi-file list but not next to a single Save button', () => {
@@ -81,6 +84,57 @@ describe('JobRow', () => {
     unmount()
     render(<ul><JobRow view={view({ files: ['a.jpg'] })} /></ul>)
     expect(screen.getByRole('button', { name: /^Remove/ })).not.toHaveClass('-ml-3')
+  })
+
+  it('offers Cancel instead of Remove while a job is waiting or running', () => {
+    const { rerender } = render(<ul><JobRow view={view({ status: 'queued', files: [] })} /></ul>)
+    expect(screen.getByRole('button', { name: 'Cancel: Post' })).toHaveClass('min-h-11')
+    expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+
+    rerender(<ul><JobRow view={view({ status: 'running', files: [] })} /></ul>)
+    expect(screen.getByRole('button', { name: 'Cancel: Post' })).toBeInTheDocument()
+
+    rerender(<ul><JobRow view={view({ status: 'done' })} /></ul>)
+    expect(screen.queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove: Post' })).toBeInTheDocument()
+
+    rerender(<ul><JobRow view={view({ status: 'error', files: [], error: 'Boom' })} /></ul>)
+    expect(screen.queryByRole('button', { name: /^Cancel/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove: Post' })).toBeInTheDocument()
+  })
+
+  it('asks the server to cancel and says so while the download winds down', async () => {
+    const running = view({ status: 'running', files: [] })
+    jobsStore.set([running])
+    const deleteJob = vi.spyOn(api, 'deleteJob').mockResolvedValue(running.job)
+    render(<ul><JobRow view={running} /></ul>)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel: Post' }))
+
+    expect(deleteJob).toHaveBeenCalledWith('j1')
+    expect(screen.getAllByText('Cancelling …').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: 'Cancel: Post' })).toBeDisabled()
+  })
+
+  it('explains it when the server is too old to cancel', async () => {
+    const running = view({ status: 'running', files: [] })
+    jobsStore.set([running])
+    vi.spyOn(api, 'deleteJob').mockRejectedValue(new ApiError(409, 'Job is still running'))
+    render(<ul><JobRow view={running} /></ul>)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel: Post' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "This server can't cancel downloads yet.",
+    )
+    expect(screen.getByRole('button', { name: 'Cancel: Post' })).toBeEnabled()
+    expect(screen.queryByText('Cancelling …')).not.toBeInTheDocument()
+  })
+
+  it('speaks German on the cancel button', () => {
+    updateSettings({ lang: 'de' })
+    render(<ul><JobRow view={view({ status: 'running', files: [] })} /></ul>)
+    expect(screen.getByRole('button', { name: 'Abbrechen: Post' })).toBeInTheDocument()
   })
 })
 

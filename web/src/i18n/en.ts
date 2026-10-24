@@ -34,8 +34,12 @@ export const en = {
   'job.preparing': 'Preparing download …',
   'job.retry': 'Retry',
   'job.remove': 'Remove',
+  'job.cancel': 'Cancel',
+  'job.cancelling': 'Cancelling …',
   'job.lost': 'The server restarted and lost this download.',
   'job.stillRunning': 'Still running, remove it when it is finished.',
+  'job.cancelUnsupported':
+    "This server can't cancel downloads yet. Update it, or wait until the download is finished.",
   'downloads.active': '{count} running',
   'downloads.empty': 'No downloads yet. Start one from the Download tab.',
 

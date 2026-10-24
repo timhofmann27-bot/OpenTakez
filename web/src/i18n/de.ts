@@ -36,8 +36,12 @@ export const de = {
   'job.preparing': 'Download wird vorbereitet …',
   'job.retry': 'Erneut',
   'job.remove': 'Entfernen',
+  'job.cancel': 'Abbrechen',
+  'job.cancelling': 'Wird abgebrochen …',
   'job.lost': 'Der Server wurde neu gestartet, dieser Download ist verloren.',
   'job.stillRunning': 'Läuft noch, entferne ihn, wenn er fertig ist.',
+  'job.cancelUnsupported':
+    'Dieser Server kann Downloads noch nicht abbrechen. Aktualisiere ihn oder warte, bis der Download fertig ist.',
   'downloads.active': '{count} aktiv',
   'downloads.empty': 'Noch keine Downloads. Starte einen im Tab „Laden“.',
 

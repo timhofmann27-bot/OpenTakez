@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, __resetTickets, api } from './api'
 import { historyStore } from './history'
-import { jobsStore, removeJob, restoreJobs, resumeJobs, startJob } from './jobs'
+import { cancelJob, jobsStore, removeJob, restoreJobs, resumeJobs, startJob } from './jobs'
 import type { Job, MediaInfo } from './types'
 
 class FakeEventSource {
@@ -271,6 +271,77 @@ describe('jobs store', () => {
 
     await expect(removeJob('j1')).rejects.toMatchObject({ kind: 'conflict' })
     expect(jobsStore.get()).toHaveLength(1)
+  })
+
+  it('cancels a running job: the row stays until the server reports it, then it goes', async () => {
+    vi.spyOn(api, 'createJob').mockResolvedValue(job())
+    const deleteJob = vi.spyOn(api, 'deleteJob').mockResolvedValue(job({ status: 'running' }))
+    await startJob(info, 'audio-mp3')
+    await sourceReady()
+
+    await cancelJob('j1')
+
+    expect(deleteJob).toHaveBeenCalledWith('j1')
+    expect(jobsStore.get()).toHaveLength(1)
+
+    deleteJob.mockClear()
+    deleteJob.mockResolvedValue(undefined)
+    const source = FakeEventSource.latest()
+    source.emit(job({ status: 'error', error: 'Download cancelled.', error_code: 'cancelled' }))
+
+    expect(jobsStore.get()).toHaveLength(0)
+    expect(source.closed).toBe(true)
+    expect(deleteJob).toHaveBeenCalledWith('j1') // the server can let go of it
+    expect(historyStore.get()).toHaveLength(0)
+  })
+
+  it('drops a queued job at once, because the server has already ended it', async () => {
+    vi.spyOn(api, 'createJob').mockResolvedValue(job())
+    const deleteJob = vi
+      .spyOn(api, 'deleteJob')
+      .mockResolvedValue(job({ status: 'error', error_code: 'cancelled' }))
+    await startJob(info, 'audio-mp3')
+
+    await cancelJob('j1')
+
+    expect(jobsStore.get()).toHaveLength(0)
+    expect(deleteJob).toHaveBeenCalledTimes(2) // the cancel, then the clean-up
+  })
+
+  it.each([
+    ['deleted instead, because it had just finished', () => Promise.resolve(undefined)],
+    ['no longer knows', () => Promise.reject(new ApiError(404, 'Job not found'))],
+  ])('forgets a job the server %s', async (_, outcome) => {
+    vi.spyOn(api, 'createJob').mockResolvedValue(job())
+    vi.spyOn(api, 'deleteJob').mockImplementation(outcome)
+    await startJob(info, 'audio-mp3')
+
+    await cancelJob('j1')
+
+    expect(jobsStore.get()).toHaveLength(0)
+  })
+
+  it('keeps the row and throws when the server is too old to cancel', async () => {
+    vi.spyOn(api, 'createJob').mockResolvedValue(job())
+    vi.spyOn(api, 'deleteJob').mockRejectedValue(new ApiError(409, 'Job is still running'))
+    await startJob(info, 'audio-mp3')
+
+    await expect(cancelJob('j1')).rejects.toMatchObject({ kind: 'conflict' })
+    expect(jobsStore.get()).toHaveLength(1)
+  })
+
+  it('drops a job that was cancelled while the app was closed', async () => {
+    localStorage.setItem('opentakez.jobs', JSON.stringify([{ id: 'c1', info }]))
+    vi.spyOn(api, 'getJob').mockResolvedValue(
+      job({ id: 'c1', status: 'error', error_code: 'cancelled' }),
+    )
+    const deleteJob = vi.spyOn(api, 'deleteJob').mockResolvedValue(undefined)
+
+    await restoreJobs()
+
+    expect(jobsStore.get()).toHaveLength(0)
+    expect(deleteJob).toHaveBeenCalledWith('c1')
+    expect(JSON.parse(localStorage.getItem('opentakez.jobs')!)).toEqual([])
   })
 
   it('restores saved jobs, drops ones the server forgot, and keeps all when offline', async () => {

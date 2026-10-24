@@ -1,9 +1,9 @@
 import { memo, useState } from 'react'
-import { useT } from '../i18n'
+import { type MessageKey, useT } from '../i18n'
 import { ApiError } from '../lib/api'
 import { errorMessage } from '../lib/errors'
 import { formatDuration, formatPercent, formatSpeed } from '../lib/format'
-import { type JobView, removeJob, retryJob } from '../lib/jobs'
+import { type JobView, cancelJob, removeJob, retryJob } from '../lib/jobs'
 import { FileList } from './FileList'
 import { Icon } from './Icon'
 import { PlatformChip } from './PlatformChip'
@@ -17,6 +17,8 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
   const { job, info, lost } = view
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  // Asked the server to stop; the row goes away by itself once the server reports it.
+  const [cancelling, setCancelling] = useState(false)
 
   const errored = job.status === 'error'
   const flagged = errored && job.error_code === 'account_flagged'
@@ -36,6 +38,7 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
   // Announced to screen readers only when the state changes, not on every progress tick.
   const announcement = (() => {
     if (lost) return t('job.lost')
+    if (cancelling) return t('job.cancelling')
     if (job.status === 'error') return errorText
     if (job.status === 'done') return t('job.done')
     if (job.progress?.phase === 'processing') return t('job.processing')
@@ -44,6 +47,7 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
 
   const status = (() => {
     if (lost) return t('job.lost')
+    if (cancelling) return t('job.cancelling')
     if (job.status === 'error') return errorText
     if (job.status === 'done') return t('job.done')
     if (job.status === 'queued' || !job.progress) return t('job.queued')
@@ -59,7 +63,7 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
   const removeStartsLine = !failed && !(showFiles && job.files.length <= 1)
   const active = !failed && job.status !== 'done'
 
-  async function guarded(action: () => Promise<void>) {
+  async function guarded(action: () => Promise<void>, conflict: MessageKey = 'job.stillRunning') {
     if (busy) return
     setBusy(true)
     setNotice('')
@@ -67,9 +71,7 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
       await action()
     } catch (error) {
       setNotice(
-        error instanceof ApiError && error.kind === 'conflict'
-          ? t('job.stillRunning')
-          : errorMessage(error, t),
+        error instanceof ApiError && error.kind === 'conflict' ? t(conflict) : errorMessage(error, t),
       )
     } finally {
       setBusy(false)
@@ -78,6 +80,16 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
 
   const remove = () => guarded(() => removeJob(job.id))
   const retry = () => guarded(() => retryJob(view))
+  const cancel = () =>
+    guarded(async () => {
+      setCancelling(true)
+      try {
+        await cancelJob(job.id)
+      } catch (error) {
+        setCancelling(false)
+        throw error
+      }
+    }, 'job.cancelUnsupported')
 
   return (
     <li className="rise flex gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card">
@@ -126,13 +138,13 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
           )}
           <button
             type="button"
-            onClick={remove}
-            disabled={busy}
-            aria-label={`${t('job.remove')}: ${info.title}`}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-muted hover:bg-surface-2 ${removeStartsLine ? '-ml-3' : ''}`}
+            onClick={active ? cancel : remove}
+            disabled={busy || cancelling}
+            aria-label={`${t(active ? 'job.cancel' : 'job.remove')}: ${info.title}`}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-muted hover:bg-surface-2 disabled:opacity-60 ${removeStartsLine ? '-ml-3' : ''}`}
           >
-            <Icon name="trash" className="size-4" />
-            {t('job.remove')}
+            <Icon name={active ? 'close' : 'trash'} className="size-4" />
+            {t(active ? 'job.cancel' : 'job.remove')}
           </button>
         </div>
       </div>

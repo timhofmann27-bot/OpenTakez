@@ -69,9 +69,22 @@ function historyItem(job: Job, info: MediaInfo): HistoryItem {
   }
 }
 
+/** Takes the job off the list and stops following it. */
+function forget(id: string) {
+  close(id)
+  jobsStore.set((prev) => prev.filter((v) => v.job.id !== id))
+  persist()
+}
+
 function apply(job: Job) {
   const view = jobsStore.get().find((v) => v.job.id === job.id)
   if (!view) return
+  // Stopped on purpose, here or on another device: nothing to show, so let the server go of it.
+  if (job.error_code === 'cancelled') {
+    forget(job.id)
+    void api.deleteJob(job.id).catch(() => {})
+    return
+  }
   const justFinished = job.status === 'done' && view.job.status !== 'done'
   patch(job.id, (v) => ({ ...v, job, lost: false }))
   if (justFinished) void addHistoryOnce(historyItem(job, view.info))
@@ -191,7 +204,10 @@ export async function startJob(info: MediaInfo, option: DownloadOption): Promise
   return job
 }
 
-/** Throws ApiError(409) while the job is still running. */
+/**
+ * Deletes a finished job. A server that can cancel stops an unfinished one instead; an older one
+ * refuses with ApiError(409), which is thrown.
+ */
 export async function removeJob(id: string) {
   const view = jobsStore.get().find((v) => v.job.id === id)
   if (view && !view.lost) {
@@ -201,9 +217,23 @@ export async function removeJob(id: string) {
       if (!(error instanceof ApiError && error.kind === 'notFound')) throw error
     }
   }
-  close(id)
-  jobsStore.set((prev) => prev.filter((v) => v.job.id !== id))
-  persist()
+  forget(id)
+}
+
+/**
+ * Asks the server to stop a queued or running job. The row stays until the server reports the job
+ * as cancelled, then it leaves by itself. Throws ApiError(409) from a server that can't cancel yet.
+ */
+export async function cancelJob(id: string) {
+  let job: Job | undefined
+  try {
+    job = await api.deleteJob(id)
+  } catch (error) {
+    if (!(error instanceof ApiError && error.kind === 'notFound')) throw error
+  }
+  // No job back: it had just finished and was deleted, or the server doesn't know it anymore.
+  if (job) apply(job)
+  else forget(id)
 }
 
 export async function retryJob(view: JobView) {
@@ -228,8 +258,11 @@ export async function restoreJobs() {
   unresolved = []
   saved.forEach((entry, i) => {
     const result = results[i]
-    if (result.status === 'fulfilled') restored.push({ job: result.value, info: entry.info })
-    else if (!(result.reason instanceof ApiError && result.reason.kind === 'notFound'))
+    if (result.status === 'fulfilled') {
+      // Cancelled while the app was closed: nothing to show, and the server can let go of it.
+      if (result.value.error_code === 'cancelled') void api.deleteJob(entry.id).catch(() => {})
+      else restored.push({ job: result.value, info: entry.info })
+    } else if (!(result.reason instanceof ApiError && result.reason.kind === 'notFound'))
       unresolved.push(entry)
   })
 
