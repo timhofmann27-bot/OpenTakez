@@ -5,6 +5,7 @@ from app.config import settings
 from app.cookies import CookieStore
 from app.providers.base import Provider
 from app.providers.gallerydl import GalleryDlProvider
+from app.providers.spotify import SpotifyProvider
 from app.providers.ytdlp import YtDlpProvider
 
 # CDN hosts the platforms serve thumbnails from (seen in real resolve output).
@@ -54,6 +55,7 @@ def default_providers(
     }
     return Providers(
         [
+            SpotifyProvider(),
             gallery_dl(
                 "tiktok",
                 ["tiktok.com"],

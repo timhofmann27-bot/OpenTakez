@@ -110,7 +110,7 @@ def test_every_provider_checks_the_domain_allowlist():
 def test_platforms_are_listed_once_in_order():
     platforms = default_providers(FakeStore(), gallery_dl=FakeGallery).platforms
 
-    assert platforms == ["tiktok", "instagram", "facebook", "youtube", "soundcloud"]
+    assert platforms == ["spotify", "tiktok", "instagram", "facebook", "youtube", "soundcloud"]
 
 
 @pytest.mark.parametrize(
