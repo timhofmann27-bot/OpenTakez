@@ -109,7 +109,7 @@
     <string name="error_loginRequiredServerGeneric">Dafür ist ein Login nötig. Lade Cookies in der Web-App deines Servers hoch.</string>
     <string name="error_rateLimited">Zu viele Anfragen. Versuch es in %1$d s noch einmal.</string>
     <string name="error_busy">Der Server ist ausgelastet. Versuch es gleich noch einmal.</string>
-    <string name="error_needsServer">Fotos und Karussells brauchen deinen eigenen Server. Richte ihn in den Einstellungen ein.</string>
+    <string name="error_needsServer">Fotos, Karussells und Spotify-Links brauchen deinen eigenen Server. Richte ihn in den Einstellungen ein.</string>
     <string name="error_youtubeBlocked">YouTube hat diese Anfrage blockiert. Aktualisiere yt-dlp in den Einstellungen oder versuche es später noch einmal.</string>
     <string name="error_storageFull">Nicht genug freier Speicherplatz auf diesem Gerät.</string>
 

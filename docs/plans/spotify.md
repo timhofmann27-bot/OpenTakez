@@ -30,9 +30,21 @@ pages whose `<script id="__NEXT_DATA__">` carries the entity as JSON:
 - New setting `spotify_embed_timeout` (default 15 s), like `gallery_dl_timeout`.
 - Tests: fixture-based units in `backend/tests/test_spotify.py` plus two `slow` live
   tests in `test_real_downloads.py`.
-- Note: the Android app routes links itself (`core/Platforms.kt`); until Spotify is
-  added there (a later slice), it answers "not supported" for Spotify links even after
-  this lands. The PWA and server mode work immediately.
+- Note (outdated once slice 4 lands): the Android app routes links itself
+  (`core/Platforms.kt`); until Spotify is added there, it answers "not supported" for Spotify
+  links even after this lands. The PWA and server mode work immediately.
+
+## Slice 4: Android routing — DONE
+
+- `android/app/.../core/Platforms.kt` learns the sixth platform `spotify`
+  (`spotify.com`, thumbnails on `spotifycdn.com`). `PlatformChip` names it "Spotify" already.
+- `RoutingPolicy.needsServer(url)` covers photo posts **and** Spotify links: with a configured
+  server Spotify goes to `Engine.SERVER` (device matching would need the whole match engine
+  on the phone); without a server the resolve reports `EngineError.NeedsServer`.
+- The NeedsServer wording becomes "Photos, carousels, and Spotify links need your own server"
+  (en + de). Tests: `PlatformsTest`, `RoutingPolicyTest`, `MessagesTest` follow along.
+
+## Risks
 
 ## Slice 2: matching (find the recording on YouTube Music) — DONE
 

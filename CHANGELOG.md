@@ -14,8 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   key), matches the recording on YouTube Music by title, artists, and duration, and tags the
   file with the Spotify metadata and cover. Collections download entry by entry with a
   `skipped` count for entries that find no recording, and every file is renamed after its
-  entry (`01 | Firestarter.mp3`). The Android app does not route Spotify links yet; the PWA
-  and server mode work.
+  entry (`01 | Firestarter.mp3`). The Android app sends Spotify links to your own server,
+  because matching only runs there; the PWA and server mode work directly.
 - Cancel a download: `DELETE /api/jobs/{id}` on a queued or running job now answers `202`
   instead of `409`. The job stops, its files are deleted, and it ends as an error with the code
   `cancelled`. A step that runs ffmpeg finishes first. Stopping the server also stops the

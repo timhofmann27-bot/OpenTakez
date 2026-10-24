@@ -17,6 +17,15 @@ class RoutingPolicyTest {
     }
 
     @Test
+    fun `spotify links go through the server when one is configured`() {
+        val link = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
+        assertEquals(Engine.SERVER, RoutingPolicy.defaultEngine(link, serverConfigured = true))
+        assertEquals(Engine.DEVICE, RoutingPolicy.defaultEngine(link, serverConfigured = false))
+        assertTrue(RoutingPolicy.needsServer(link))
+        assertFalse(RoutingPolicy.isPhotoLink(link))
+    }
+
+    @Test
     fun `everything else runs on the device`() {
         listOf(
             "https://www.youtube.com/watch?v=a",

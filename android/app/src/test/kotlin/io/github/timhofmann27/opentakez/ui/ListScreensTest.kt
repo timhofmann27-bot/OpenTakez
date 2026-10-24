@@ -119,7 +119,7 @@ class DownloadsScreenTest {
     fun `a failed download shows its error with Retry and Remove`() {
         show(listOf(SampleData.failed("b", EngineError.NeedsServer())))
 
-        rule.onNodeWithText("Photos and carousels need your own server. Add it in Settings.").assertExists()
+        rule.onNodeWithText("Photos, carousels, and Spotify links need your own server. Add it in Settings.").assertExists()
         rule.onNode(hasText("Retry") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
         rule.onNodeWithContentDescription("Remove: A photo post").assertHeightIsAtLeast(48.dp).performClick()
         rule.onNodeWithText("Downloading …").assertDoesNotExist()

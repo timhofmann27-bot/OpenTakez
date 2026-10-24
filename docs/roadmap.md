@@ -13,6 +13,7 @@ requests are welcome.
 | M3 | TikTok, Instagram, Facebook; photo posts via gallery-dl; playlists and carousels with ZIP; cookie upload for logged-in content. |
 | M5 | Release 1.0: download tickets instead of the token in URLs, rate limits and login lockout, allowed hosts, read-only container, multi-arch images on GHCR (amd64, arm64), Dependabot, self-hosting docs. |
 | M6 | Release 1.1: native Android app (Kotlin, Jetpack Compose) that downloads on the phone with yt-dlp and ffmpeg, or sends the link to your own server; share target, queue, history, in-app yt-dlp updates; signed per-ABI APKs on GitHub Releases. See the [Android guide](android.md). |
+| M7 | Spotify: track, album, and playlist links download without taking any audio from Spotify — public embed metadata, recordings matched from YouTube Music, mutagen tags and cover, files renamed after the entries. The Android app sends Spotify links to the server. See the [plan](plans/spotify.md). |
 
 See the [changelog](../CHANGELOG.md) for details.
 
@@ -21,17 +22,11 @@ See the [changelog](../CHANGELOG.md) for details.
 An [F-Droid](https://f-droid.org) listing, once the app has settled. It needs a reproducible
 build setup and a review of the bundled binaries (yt-dlp, Python, ffmpeg).
 
-## Planned: Spotify on Android
+## Spotify: why embed metadata, not the API
 
-Spotify support is implemented on the backend (unreleased; see the [changelog](../CHANGELOG.md)):
-tracks, albums, and playlists download **without taking any audio from Spotify** — the metadata
-comes from the public embed pages (no account or API key), the recording is matched on YouTube
-Music and tagged with the Spotify metadata and cover. See the
-[plan](plans/spotify.md) for the details.
-
-The Android app answers "not supported" for Spotify links so far. It routes links itself
-(`core/Platforms.kt`), and matching only runs on the server, so Spotify links will use the
-server engine instead of downloading on the phone.
+Spotify links download **without taking any audio from Spotify**: the metadata comes from
+the public embed pages (no account or API key), the recording is matched on YouTube Music
+and tagged with the Spotify metadata and cover.
 
 **Why not API-first.** Since February 2026, Spotify's Web API is much harder to use for a
 self-hosted project

@@ -28,7 +28,7 @@ sealed class EngineError(message: String? = null) : Exception(message) {
     /** 503: the server is busy or its queue is full. */
     class Busy : EngineError()
 
-    /** Photos and carousels need the user's server, and none is configured. */
+    /** Photo links and Spotify links need the user's server, and none is configured. */
     class NeedsServer : EngineError()
 
     /** YouTube refused (bot check or 403) even with a JavaScript runtime. */

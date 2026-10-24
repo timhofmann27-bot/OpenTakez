@@ -148,7 +148,7 @@ class DeviceEngine(
 
     private fun checkSupported(url: String): String {
         val platform = Platforms.platformOf(url) ?: throw EngineError.Unsupported()
-        if (RoutingPolicy.isPhotoLink(url)) throw EngineError.NeedsServer()
+        if (RoutingPolicy.needsServer(url)) throw EngineError.NeedsServer()
         return platform
     }
 
