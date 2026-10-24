@@ -44,7 +44,8 @@ settings, backups, updating, Raspberry Pi, troubleshooting.
 Playlists, sets, and carousels are cut off after `OPENTAKEZ_MAX_PLAYLIST_ITEMS` items; channels
 and profiles are refused. Files larger than `OPENTAKEZ_MAX_FILE_MB`, or jobs larger than
 `OPENTAKEZ_MAX_JOB_MB`, are skipped, and at most `OPENTAKEZ_MAX_QUEUED_JOBS` downloads may be
-pending at once. Downloads are deleted after `OPENTAKEZ_FILE_TTL_HOURS`.
+pending at once. Downloads are deleted after `OPENTAKEZ_FILE_TTL_HOURS`. A queued or running
+download can be cancelled; a step that runs ffmpeg (merging, converting) finishes first.
 
 ### Logins (cookies)
 
@@ -109,7 +110,7 @@ become invalid when the server restarts.
 | GET | `/api/jobs/{id}/file` | The (first) downloaded file (Bearer or `?ticket=`) |
 | GET | `/api/jobs/{id}/files/{index}` | File number `index` (from 0) of a job (Bearer or `?ticket=`) |
 | GET | `/api/jobs/{id}/zip` | All files of a job as a streamed ZIP (Bearer or `?ticket=`) |
-| DELETE | `/api/jobs/{id}` | Delete a finished job and its files |
+| DELETE | `/api/jobs/{id}` | Delete a finished job and its files. A queued or running job is cancelled instead (`202`): it ends as an error with the code `cancelled` and its files are removed |
 | GET | `/api/cookies` | Which platforms have cookies uploaded (never their content) |
 | PUT | `/api/cookies/{platform}` | Upload a `cookies.txt` as the raw `text/plain` body |
 | DELETE | `/api/cookies/{platform}` | Remove the cookies of a platform |

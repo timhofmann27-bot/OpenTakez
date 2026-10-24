@@ -1,5 +1,6 @@
 import re
 import tempfile
+import threading
 import time
 from collections.abc import Callable
 from contextlib import nullcontext
@@ -15,6 +16,7 @@ from app.cookies import COOKIE_PLATFORMS, CookieStore
 from app.providers.base import (
     AUDIO_OPTIONS,
     VIDEO_OPTIONS,
+    Cancelled,
     DownloadedFiles,
     DownloadOption,
     MediaInfo,
@@ -304,7 +306,12 @@ class YtDlpProvider:
         )
 
     def download(
-        self, url: str, option: DownloadOption, out_dir: Path, on_progress: ProgressCallback
+        self,
+        url: str,
+        option: DownloadOption,
+        out_dir: Path,
+        on_progress: ProgressCallback,
+        cancel: threading.Event | None = None,
     ) -> list[Path]:
         if option not in self.options:
             raise ProviderError("This download option isn't available for this link.")
@@ -319,17 +326,23 @@ class YtDlpProvider:
             aborted.append(ProviderError(reason))
             raise DownloadCancelled(reason)
 
-        def check_deadline() -> None:
+        def check_cancel() -> None:
+            if cancel is not None and cancel.is_set():
+                aborted.append(Cancelled())
+                raise DownloadCancelled("Download cancelled.")
+
+        def check_stop() -> None:
+            check_cancel()
             if time.monotonic() - started > settings.job_timeout_seconds:
                 abort("Download took too long and was stopped.")
 
         def progress_hook(d: dict[str, Any]) -> None:
+            check_stop()
             if d["status"] != "downloading":
                 return
             downloaded[d.get("filename", "")] = d["downloaded_bytes"]
             if sum(downloaded.values()) > max_total:
                 abort("Download is larger than the size limit.")
-            check_deadline()
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
             on_progress(
                 Progress(
@@ -341,12 +354,14 @@ class YtDlpProvider:
             )
 
         def postprocessor_hook(d: dict[str, Any]) -> None:
+            # Only a cancel stops here: a download that made it in time may finish converting.
+            check_cancel()
             if d["status"] == "started":
                 on_progress(Progress(phase="processing"))
 
         def match_filter(info: dict[str, Any], *, incomplete: bool = False) -> None:
             # Called for every playlist entry, also for ones that never start downloading.
-            check_deadline()
+            check_stop()
 
         log = _ErrorLog()
         options = {
@@ -367,6 +382,7 @@ class YtDlpProvider:
         try:
             with self._lease() as cookiefile:
                 info = self._extract_flat(url, cookiefile)
+                check_cancel()
                 if info.get("_type") in _PLAYLIST_TYPES:
                     self._validate_playlist(info)
                 if cookiefile is not None:

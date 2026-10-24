@@ -1,3 +1,4 @@
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from app.providers.base import (
     AUDIO_OPTIONS,
     IMAGE_OPTIONS,
     VIDEO_OPTIONS,
+    Cancelled,
     DownloadOption,
     MediaKind,
     ProviderError,
@@ -508,6 +510,64 @@ def test_abort_is_reported_even_if_yt_dlp_raises_afterwards(tmp_path, monkeypatc
 
     with pytest.raises(ProviderError, match="size limit"):
         download_with(Noisy(), tmp_path)
+
+
+def download_cancelled(ydl, tmp_path, cancel):
+    return make_provider(ydl).download(
+        "https://youtube.com/x", DownloadOption.VIDEO_BEST, tmp_path, lambda p: None, cancel
+    )
+
+
+@pytest.mark.parametrize(
+    "trigger",
+    [
+        lambda o: o["progress_hooks"][0](
+            {"status": "downloading", "filename": "a", "downloaded_bytes": 1}
+        ),
+        lambda o: o["progress_hooks"][0]({"status": "finished", "filename": "a"}),
+        lambda o: o["postprocessor_hooks"][0]({"status": "started"}),
+        lambda o: o["match_filter"]({"id": "1"}, incomplete=False),
+    ],
+    ids=["progress", "finished", "postprocessor", "match filter"],
+)
+def test_cancel_stops_yt_dlp_from_every_hook(tmp_path, trigger):
+    cancel = threading.Event()
+
+    class Cancelling(WrappedYoutubeDL):
+        def run(self):
+            (Path(self.options["paths"]["home"]) / "a.mp4").write_bytes(b"x")
+            cancel.set()
+            trigger(self.options)
+            raise AssertionError("yt-dlp kept going after the cancel")
+
+    with pytest.raises(Cancelled):
+        download_cancelled(Cancelling(), tmp_path, cancel)
+
+
+def test_cancel_is_noticed_after_the_lookup_before_downloading(tmp_path):
+    cancel = threading.Event()
+
+    class Lookup(FakeYoutubeDL):
+        def extract_info(self, url, download):
+            cancel.set()
+            return super().extract_info(url, download)
+
+        def download(self, urls):
+            raise AssertionError("downloaded although the job was cancelled")
+
+    with pytest.raises(Cancelled):
+        download_cancelled(Lookup(), tmp_path, cancel)
+
+
+def test_a_cancel_flag_that_is_never_set_changes_nothing(tmp_path):
+    class Plain(WrappedYoutubeDL):
+        def run(self):
+            assert self.options["match_filter"]({"id": "1"}, incomplete=True) is None
+            (Path(self.options["paths"]["home"]) / "a.mp4").write_bytes(b"x")
+
+    [file] = download_cancelled(Plain(), tmp_path, threading.Event())
+
+    assert file.name == "a.mp4"
 
 
 def test_image_option_is_not_a_yt_dlp_option(tmp_path):

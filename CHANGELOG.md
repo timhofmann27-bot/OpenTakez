@@ -9,6 +9,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Cancel a download: `DELETE /api/jobs/{id}` on a queued or running job now answers `202`
+  instead of `409`. The job stops, its files are deleted, and it ends as an error with the code
+  `cancelled`. A step that runs ffmpeg finishes first. Stopping the server also stops the
+  downloads that are running.
 - Logins (cookies): if a downloader renews the session while it runs, the server keeps the
   renewed cookies, so a login often lasts longer than the exported file.
 - Logins (cookies): a platform that shows a warning sign (checkpoint, "suspicious activity",

@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 from app.cookies import COOKIE_PLATFORMS, CookieStore
 from app.providers.base import (
     IMAGE_OPTIONS,
+    Cancelled,
     DownloadedFiles,
     DownloadOption,
     MediaInfo,
@@ -63,6 +64,8 @@ class CompletedRun:
     timed_out: bool = False
     # Killed because the output directory outgrew the job cap.
     too_large: bool = False
+    # Killed because the job was cancelled.
+    cancelled: bool = False
 
 
 @dataclass(frozen=True)
@@ -99,6 +102,7 @@ def run_subprocess(
     cwd: Path,
     timeout: int,
     watch: SizeWatch | None = None,
+    cancel: threading.Event | None = None,
 ) -> CompletedRun:
     proc = subprocess.Popen(  # noqa: S603 - argv list, no shell
         argv,
@@ -116,11 +120,14 @@ def run_subprocess(
     ]
     for t in threads:
         t.start()
-    timed_out = too_large = False
+    timed_out = too_large = cancelled = False
     deadline = time.monotonic() + timeout
     try:
         # gallery-dl has no job-wide size limit of its own, so poll the output directory.
         while True:
+            if cancel is not None and cancel.is_set():
+                cancelled = True
+                break
             remaining = deadline - time.monotonic()
             try:
                 proc.wait(timeout=max(0, min(SIZE_POLL_SECONDS, remaining)))
@@ -145,6 +152,7 @@ def run_subprocess(
         err.decode("utf-8", "replace"),
         timed_out,
         too_large,
+        cancelled,
     )
 
 
@@ -214,7 +222,13 @@ class GalleryDlProvider:
         return {"extractor": extractor, "downloader": downloader}
 
     def _run(
-        self, url: str, out_dir: Path, *, dump: bool, watch: SizeWatch | None = None
+        self,
+        url: str,
+        out_dir: Path,
+        *,
+        dump: bool,
+        watch: SizeWatch | None = None,
+        cancel: threading.Event | None = None,
     ) -> CompletedRun:
         if urlsplit(url).scheme not in ("http", "https"):
             raise ProviderError("This link isn't supported")
@@ -248,13 +262,20 @@ class GalleryDlProvider:
                 }
                 try:
                     result = self._runner(
-                        argv, env=env, cwd=run_dir, timeout=self._timeout, watch=watch
+                        argv,
+                        env=env,
+                        cwd=run_dir,
+                        timeout=self._timeout,
+                        watch=watch,
+                        cancel=cancel,
                     )
                 except FileNotFoundError as e:
                     if e.filename not in (None, argv[0]):
                         log.error("gallery-dl could not start: %s is missing", e.filename)
                         raise ProviderError("Couldn't load this post. Try again later.") from None
                     raise ProviderError("Image downloads aren't available on this server") from None
+        if result.cancelled:
+            raise Cancelled
         if result.too_large:
             raise ProviderError("Download is larger than the size limit.")
         if result.timed_out:
@@ -338,7 +359,12 @@ class GalleryDlProvider:
         return f"{self._label} post {post_id}" if post_id else f"{self._label} post"
 
     def download(
-        self, url: str, option: DownloadOption, out_dir: Path, on_progress: ProgressCallback
+        self,
+        url: str,
+        option: DownloadOption,
+        out_dir: Path,
+        on_progress: ProgressCallback,
+        cancel: threading.Event | None = None,
     ) -> list[Path]:
         on_progress(Progress(phase="downloading", fraction=None))
         result = self._run(
@@ -346,6 +372,7 @@ class GalleryDlProvider:
             out_dir,
             dump=False,
             watch=SizeWatch(out_dir, self._max_job_bytes) if self._max_job_bytes else None,
+            cancel=cancel,
         )
         files = sorted(
             p

@@ -164,17 +164,42 @@ def test_events_stream_until_job_finishes(client):
     assert events[-1]["status"] == "done"
 
 
-def test_running_job_cannot_be_deleted_but_finished_one_can(client, fake_provider):
+def test_finished_job_can_be_deleted(client):
+    job = start_job(client)
+    wait_for_job(client, job["id"], "done")
+
+    assert client.delete(f"/api/jobs/{job['id']}").status_code == 204
+    assert client.get(f"/api/jobs/{job['id']}").status_code == 404
+    assert client.delete(f"/api/jobs/{job['id']}").status_code == 404
+
+
+def test_deleting_a_running_job_cancels_it(client, fake_provider):
     fake_provider.gate = threading.Event()
     job = start_job(client)
     wait_for_job(client, job["id"], "running")
 
-    assert client.delete(f"/api/jobs/{job['id']}").status_code == 409
+    response = client.delete(f"/api/jobs/{job['id']}")
 
-    fake_provider.gate.set()
-    wait_for_job(client, job["id"], "done")
+    assert response.status_code == 202
+    assert response.json()["id"] == job["id"]
+    ended = wait_for_job(client, job["id"], "error")
+    assert (ended["error_code"], ended["files"]) == ("cancelled", [])
     assert client.delete(f"/api/jobs/{job['id']}").status_code == 204
     assert client.get(f"/api/jobs/{job['id']}").status_code == 404
+
+
+def test_deleting_a_queued_job_cancels_it_at_once(client, fake_provider):
+    fake_provider.gate = threading.Event()
+    running = [start_job(client) for _ in range(settings.max_concurrent_jobs)]
+    for job in running:
+        wait_for_job(client, job["id"], "running")
+    queued = start_job(client)
+
+    response = client.delete(f"/api/jobs/{queued['id']}")
+
+    assert response.status_code == 202
+    assert (response.json()["status"], response.json()["error_code"]) == ("error", "cancelled")
+    fake_provider.gate.set()
 
 
 def test_cleanup_removes_expired_jobs_and_files(client):

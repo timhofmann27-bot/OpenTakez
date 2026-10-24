@@ -7,8 +7,8 @@ from datetime import datetime
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app import tickets
@@ -201,8 +201,22 @@ def create_ticket(job_id: str, jobs: JobsDep, _: RateLimited) -> TicketResponse:
     return TicketResponse(ticket=ticket, expires_at=expires_at)
 
 
-@router.delete("/jobs/{job_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_job(job_id: str, jobs: JobsDep) -> None:
+@router.delete(
+    "/jobs/{job_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={status.HTTP_202_ACCEPTED: {"model": Job, "description": "Cancelling the job"}},
+)
+def delete_job(job_id: str, jobs: JobsDep) -> Response:
+    """Delete a finished job and its files, or ask a queued or running one to stop (202).
+
+    A stopped job ends as an error with the code "cancelled"; delete it again to remove it.
+    """
     _job_or_404(jobs, job_id)
     if not jobs.delete(job_id):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Job is still running")
+        cancelling = jobs.cancel(job_id)
+        if cancelling is not None:
+            return JSONResponse(
+                cancelling.model_dump(mode="json"), status_code=status.HTTP_202_ACCEPTED
+            )
+        jobs.delete(job_id)  # It finished between the two calls.
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
