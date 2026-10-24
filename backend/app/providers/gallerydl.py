@@ -38,8 +38,14 @@ FILENAME_FORMAT = "{num:>03}_{id}.{extension}"
 
 # Phrases only: stderr also contains URLs, so a bare "login" or "401" would match those.
 _LOGIN_RE = re.compile(
-    r"redirect to (login|challenge)|login (is )?required|\blog in\b|logged in|sign in|"
-    r"authentication (is )?required|checkpoint required",
+    r"redirect to login|login (is )?required|\blog in\b|logged in|sign in|"
+    r"authentication (is )?required",
+    re.IGNORECASE,
+)
+# The platform questions the account itself; further requests would only make it worse.
+_FLAG_RE = re.compile(
+    r"redirect to challenge|checkpoint|challenge.?required|suspicious|unusual activity|"
+    r"automated behaviou?r",
     re.IGNORECASE,
 )
 _NOT_FOUND_RE = re.compile(r"not found|\b404\b|does not exist|no longer available", re.IGNORECASE)
@@ -266,6 +272,14 @@ class GalleryDlProvider:
                 and isinstance(record[1], dict)
             ):
                 text += " " + str(record[1].get("message", ""))
+        if self._has_cookies() and _FLAG_RE.search(text):
+            assert self._cookies is not None
+            self._cookies.flag(self.platform)
+            return ProviderError(
+                f"{self._label} flagged this login. The cookies are paused: check the account, "
+                "then upload new cookies in Settings.",
+                code="account_flagged",
+            )
         if _NOT_FOUND_RE.search(text):
             return ProviderError("This post wasn't found. It may be private or deleted.")
         if _LOGIN_RE.search(text):

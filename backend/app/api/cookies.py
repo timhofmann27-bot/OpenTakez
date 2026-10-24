@@ -56,6 +56,12 @@ async def upload_cookies(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
 
 
+@router.delete("/{platform}/flag", status_code=status.HTTP_204_NO_CONTENT)
+def release_cookies(platform: str, store: CookiesDep) -> None:
+    """Use the cookies again after they were paused because the platform flagged the account."""
+    store.unflag(_known(platform))
+
+
 @router.delete("/{platform}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_cookies(platform: str, store: CookiesDep) -> None:
     store.delete(_known(platform))

@@ -191,6 +191,32 @@ def test_login_required_from_stderr_on_download(tmp_path):
     assert e.value.code == "login_required"
 
 
+@pytest.mark.parametrize(
+    "err",
+    [
+        "[instagram][error] HTTP redirect to challenge page",
+        "[instagram][error] checkpoint required",
+    ],
+)
+def test_account_warning_pauses_cookies(store, tmp_path, err):
+    store.save("instagram", COOKIE_LINE)
+    with pytest.raises(ProviderError) as e:
+        make(FakeRunner(CompletedRun(4, "", err)), store).download(
+            "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None
+        )
+    assert e.value.code == "account_flagged"
+    assert store.is_flagged("instagram") and not store.has("instagram")
+
+
+def test_account_warning_without_cookies_is_just_a_login_problem(tmp_path):
+    err = "[instagram][error] HTTP redirect to challenge page"
+    with pytest.raises(ProviderError) as e:
+        make(FakeRunner(CompletedRun(4, "", err))).download(
+            "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None
+        )
+    assert e.value.code != "account_flagged"
+
+
 def test_other_failure_is_sanitized():
     err = "Traceback ... /home/secret/path/config.json token=abc"
     with pytest.raises(ProviderError) as e:

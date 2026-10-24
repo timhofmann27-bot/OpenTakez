@@ -37,6 +37,18 @@ def test_list_put_delete(ck):
     assert not any(s["present"] for s in ck.get("/api/cookies").json())
 
 
+def test_flagged_status_and_release(ck, tmp_path):
+    ck.put("/api/cookies/instagram", content=GOOD, headers=HDR)
+    ck.app.state.cookies.flag("instagram")
+    status = {s["platform"]: s for s in ck.get("/api/cookies").json()}["instagram"]
+    assert status["present"] and status["flagged"]
+
+    assert ck.delete("/api/cookies/instagram/flag").status_code == 204
+    status = {s["platform"]: s for s in ck.get("/api/cookies").json()}["instagram"]
+    assert not status["flagged"]
+    assert ck.delete("/api/cookies/myspace/flag").status_code == 404
+
+
 def test_unknown_platform_404(ck):
     assert ck.put("/api/cookies/myspace", content=GOOD, headers=HDR).status_code == 404
     assert ck.delete("/api/cookies/myspace").status_code == 404
