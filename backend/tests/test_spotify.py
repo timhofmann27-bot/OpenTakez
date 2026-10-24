@@ -1,11 +1,26 @@
 import json
+import threading
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
 
+from app.config import settings
 from app.providers import default_providers
-from app.providers.base import DownloadOption, MediaInfo, MediaKind, ProviderError
+from app.providers.base import (
+    Cancelled,
+    DownloadOption,
+    MediaInfo,
+    MediaKind,
+    Progress,
+    ProviderError,
+)
 from app.providers.spotify import _PATH_RE, SpotifyProvider
+from app.providers.ytdlp import YtDlpProvider
+
+# Real embed pages, entity JSON frozen from the live pages (metadata only, no session data).
+# Fails loudly when Spotify changes the embed structure (docs/plans/spotify.md).
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def embed_html(entity) -> str:
@@ -13,8 +28,33 @@ def embed_html(entity) -> str:
     return f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script>'
 
 
-def make_provider(html: str) -> SpotifyProvider:
-    return SpotifyProvider(fetch=lambda url: html)
+def search_entry(id="yt123", title="Song X", uploader="Rick Astley - Topic", duration=213) -> dict:
+    """A flat ytsearch result that best_match accepts for the entities in this file."""
+    return {
+        "id": id,
+        "title": title,
+        "uploader": uploader,
+        "channel": uploader,
+        "duration": duration,
+    }
+
+
+def make_provider(
+    html: str,
+    search=None,
+    youtube=None,
+) -> SpotifyProvider:
+    kwargs: dict = {"fetch": lambda url: html}
+    if search is not None:
+        kwargs["search"] = search
+    if youtube is not None:
+        kwargs["youtube"] = youtube
+    return SpotifyProvider(**kwargs)
+
+
+def perfect_search(query: str) -> list[dict]:
+    """A search returning one candidate that best_match accepts for these entities."""
+    return [search_entry(title="Never Gonna Give You Up")]
 
 
 def track_entity() -> dict:
@@ -45,6 +85,21 @@ def collection_entity() -> dict:
             "image": [{"url": "https://image-cdn-ak.spotifycdn.com/i", "maxWidth": 1}]
         },
         # fmt: on
+    }
+
+
+def fake_playlist() -> dict:
+    """A tiny collection: two downloadable entries with distinct subtitles."""
+    return {
+        "type": "playlist",
+        "title": "Mix",
+        "subtitle": "Various",
+        "isPlayable": True,
+        "trackList": [
+            {"title": "Song X", "subtitle": "A", "duration": 213000, "isPlayable": True},
+            {"title": "Song Y", "subtitle": "B", "duration": 214000, "isPlayable": True},
+        ],
+        "visualIdentity": {"image": []},
     }
 
 
@@ -109,7 +164,9 @@ def test_resolve_track_filters_other_thumbnail_hosts():
         {"url": "https://evil.example.com/cover.jpg", "maxWidth": 999}
     )
 
-    info = make_provider(embed_html(entity)).resolve(TRACK_URLS[0])
+    provider = make_provider(embed_html(entity), search=perfect_search)
+
+    info = provider.resolve(TRACK_URLS[0])
 
     assert info.thumbnail == "https://image-cdn-fa.spotifycdn.com/image/a640"
 
@@ -132,7 +189,7 @@ def test_resolve_requests_the_embed_page():
         requested.append(url)
         return embed_html(track_entity())
 
-    provider = SpotifyProvider(fetch=fetch)
+    provider = SpotifyProvider(fetch=fetch, search=perfect_search)
     provider.resolve(TRACK_URLS[0])
 
     assert requested == ["https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT"]
@@ -159,11 +216,79 @@ def test_resolve_rejects_broken_pages(html):
         make_provider(html).resolve(TRACK_URLS[0])
 
 
-def test_download_reports_not_supported(tmp_path):
-    with pytest.raises(ProviderError, match="isn't supported yet"):
-        make_provider(embed_html(track_entity())).download(
-            TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None
+def fake_youtube(files=()) -> tuple[YtDlpProvider, object]:
+    from tests.test_ytdlp_provider import FakeYoutubeDL
+
+    fake = FakeYoutubeDL(info={"id": "yt123", "title": "Never Gonna Give You Up"}, files=files)
+    return (
+        YtDlpProvider("youtube", ["youtube.com"], ["youtube(:.*)?"], ydl_factory=fake),
+        fake,
+    )
+
+
+def test_download_track(tmp_path):
+    youtube, _ = fake_youtube(files=("song.mp3",))
+    provider = make_provider(
+        embed_html(track_entity()), search=perfect_search, youtube=youtube
+    )
+    progress: list[Progress] = []
+
+    files = provider.download(TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, progress.append)
+
+    assert files == [tmp_path / "song.mp3"]
+    assert any(p.phase == "downloading" for p in progress)
+    assert any(p.phase == "processing" for p in progress)
+
+
+def test_download_collection_persists_items_in_order(tmp_path):
+    def keyed_search(query: str) -> list[dict]:
+        if "Song X" in query:
+            return [search_entry(id="x1", title="Song X", uploader="A - Topic")]
+        return [search_entry(id="y1", title="Song Y", uploader="B - Topic", duration=214)]
+
+    youtube, fake = fake_youtube(files=("a.mp3",))
+    provider = make_provider(embed_html(fake_playlist()), search=keyed_search, youtube=youtube)
+
+    files = provider.download(
+        COLLECTION_URLS[1], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None
+    )
+
+    assert [f.name for f in files] == ["01 | a.mp3", "02 | a.mp3"]
+    assert files.skipped == 0
+    for name in ("01 | a.mp3", "02 | a.mp3"):
+        assert (tmp_path / name).read_bytes()
+
+
+def test_download_collection_skips_failed_matches(tmp_path):
+    def partial_search(query: str) -> list[dict]:
+        if "Song X" in query:
+            return [search_entry(id="x1", title="Song X", uploader="A - Topic")]
+        return []
+
+    youtube, _ = fake_youtube(files=("a.mp3",))
+    provider = make_provider(embed_html(fake_playlist()), search=partial_search, youtube=youtube)
+
+    files = provider.download(
+        COLLECTION_URLS[1], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None
+    )
+
+    assert [f.name for f in files] == ["01 | a.mp3"]
+    assert files.skipped == 1
+
+
+def test_download_cancelled(tmp_path):
+    youtube, _ = fake_youtube(files=("song.mp3",))
+    provider = make_provider(
+        embed_html(track_entity()), search=perfect_search, youtube=youtube
+    )
+    cancel = threading.Event()
+    cancel.set()
+
+    with pytest.raises(Cancelled):
+        provider.download(
+            TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None, cancel=cancel
         )
+
     assert not list(tmp_path.iterdir())
 
 
@@ -177,5 +302,56 @@ def test_registered_and_first_in_line(monkeypatch):
 
 
 def test_resolve_in_media_info_shape():
-    info = make_provider(embed_html(track_entity())).resolve(TRACK_URLS[0])
+    info = make_provider(embed_html(track_entity()), search=perfect_search).resolve(TRACK_URLS[0])
     assert isinstance(info, MediaInfo)
+
+
+def fixture_page(name: str) -> str:
+    payload = json.loads((FIXTURES / f"spotify_{name}.json").read_text())
+    return f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(payload)}</script>'
+
+
+def test_frozen_live_track_page():
+    info = make_provider(fixture_page("track"), search=perfect_search).resolve(TRACK_URLS[0])
+
+    assert (info.title, info.uploader) == ("Never Gonna Give You Up", "Rick Astley")
+    assert info.duration == pytest.approx(213.573)
+    assert (
+        info.thumbnail
+        == "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273255e131abc1410833be95673"
+    )
+
+
+def test_frozen_live_album_page():
+    info = make_provider(fixture_page("album")).resolve(COLLECTION_URLS[0])
+
+    assert (info.title, info.uploader, info.duration) == (
+        "Abbey Road (Remastered 2009)",
+        "The Beatles",
+        None,
+    )
+    assert (info.item_count, info.total_items) == (17, 17)
+
+
+def test_frozen_live_playlist_page():
+    info = make_provider(fixture_page("playlist")).resolve(COLLECTION_URLS[1])
+
+    assert info.title == "Today’s Top Hits"
+    assert (info.item_count, info.total_items) == (50, 50)
+
+
+def test_playlist_items_are_capped_by_settings(monkeypatch):
+    monkeypatch.setattr(settings, "max_playlist_items", 10, raising=False)
+
+    info = make_provider(fixture_page("playlist")).resolve(COLLECTION_URLS[1])
+
+    assert (info.item_count, info.total_items) == (10, 50)
+
+
+def test_fetch_errors_become_provider_errors():
+    def failing(url):
+        raise OSError("network down")
+
+    with pytest.raises(ProviderError, match="couldn't be reached"):
+        SpotifyProvider(fetch=failing).resolve(TRACK_URLS[0])
+

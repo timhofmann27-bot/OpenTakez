@@ -1,0 +1,401 @@
+{
+  "page": "/album/[id]",
+  "props": {
+    "pageProps": {
+      "state": {
+        "data": {
+          "entity": {
+            "duration": 0,
+            "hasVideo": false,
+            "id": "0ETFjACtuP2ADo6LFhL6HN",
+            "isExplicit": false,
+            "isPlayable": true,
+            "isPreRelease": false,
+            "name": "Abbey Road (Remastered 2009)",
+            "playabilityReason": "PLAYABLE",
+            "relatedEntityUri": "spotify:album:0ETFjACtuP2ADo6LFhL6HN",
+            "releaseDate": null,
+            "subtitle": "The Beatles",
+            "title": "Abbey Road (Remastered 2009)",
+            "trackList": [
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/e4d979e98ee52f13b2d77ea5808f8059221be5f3"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 259946,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Come Together - Remastered 2009",
+                "uid": "02e4336304a765f4aa6d",
+                "uri": "spotify:track:2EqlS6tkEnglzr7tkKAAYD"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/104949214901a426c39555215ec79d8a30d6d905"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 182293,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Something - Remastered 2009",
+                "uid": "d57c8c406b26638a28fe",
+                "uri": "spotify:track:0pNeVovbiZHkulpGeOx1Gj"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/e572fa90b014df90a7ad326ad5f397b5832f784f"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 207920,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Maxwell's Silver Hammer - Remastered 2009",
+                "uid": "21a5cf15930a2c695321",
+                "uri": "spotify:track:2S8xyNRJX1XQdo3qnTuovI"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/53699b9aa6540c704a099953a367d896b57a3288"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 207240,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Oh! Darling - Remastered 2009",
+                "uid": "a508b7fe117f5b72b764",
+                "uri": "spotify:track:2mxByJWOajjiVsLWjNXvDJ"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/8b5233c8c7b9620deb1fc45c4304323392c9d578"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 170720,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Octopus's Garden - Remastered 2009",
+                "uid": "9fbf97cc1f0144e08a3d",
+                "uri": "spotify:track:0suLngfo7rJoetk7Ub6N8l"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/afba30a44f9d0fe7a99dd83a92c50c70efb63a5f"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 467320,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "I Want You (She's So Heavy) - Remastered 2009",
+                "uid": "34988fd801c02b41402d",
+                "uri": "spotify:track:3Z25k4ZF6QENy2d9YatsM5"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/c92aa1522f4d342468892d77a4e55e27356aa295"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 185733,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Here Comes The Sun - Remastered 2009",
+                "uid": "d786c1942d4e30a1efb9",
+                "uri": "spotify:track:6dGnYIeXmHdcikdzNNDMm2"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/f66613498ae0b7182dc6cae51ea67bcbc14752e0"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 165666,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Because - Remastered 2009",
+                "uid": "bb825070f398e828a060",
+                "uri": "spotify:track:1rxoyGj1QuPoVi8fOft1Kt"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/8188b07b377fa407513393fb49c997e058bb48f8"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 242973,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "You Never Give Me Your Money - Remastered 2009",
+                "uid": "faf21e2886f36ee4904a",
+                "uri": "spotify:track:1jOLTO379yIu9aMnCkpMQl"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/532ad0bbf0c3f91c3754cb9a713d459f96436683"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 146266,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Sun King - Remastered 2009",
+                "uid": "6b0d6ba5ef9dda4567e1",
+                "uri": "spotify:track:4nwKdZID1ht0lDBJ5h2p87"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/1cb94ab3a564c8f40bc2b0e78f19e75a9605d401"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 66533,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Mean Mr Mustard - Remastered 2009",
+                "uid": "bdefe65b5cbf594de026",
+                "uri": "spotify:track:4JOyMhad5dD81uGYLGgKrS"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/cd5d161131bf4436a733380db86eb18b9864205e"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 72640,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Polythene Pam - Remastered 2009",
+                "uid": "2ad9497f43b2251380d5",
+                "uri": "spotify:track:1FTCA6wQwulQFokDddKE68"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/20409495e23f1f17271ad9e009ae4a3d0f879468"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 118626,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "She Came In Through The Bathroom Window - Remastered 2009",
+                "uid": "819701d83539146ac1b7",
+                "uri": "spotify:track:2jtUGFsqanQ82zqDlhiKIp"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/448c18047bb4a69386ede5f91a18bf68f115556c"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 91760,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Golden Slumbers - Remastered 2009",
+                "uid": "3411ce404dd4699c4eb3",
+                "uri": "spotify:track:01SfTM5nfCou5gQL70r6gs"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/8aab2a75840df7619e8d7492b824c0230214737b"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 96466,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Carry That Weight - Remastered 2009",
+                "uid": "42ff4f2f35fa46828454",
+                "uri": "spotify:track:5eZrW59C3UgBhkqNlowEID"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/b29b8009e97e66b6a144a0b3b89ed1b368b4979f"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 141613,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "The End - Remastered 2009",
+                "uid": "17fde99517f53b16faec",
+                "uri": "spotify:track:5aHHf6jrqDRb1fcBmue2kn"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/3c0ae6f4ed71e080d6c35744070b5e4076722c07"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 25986,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "The Beatles",
+                "title": "Her Majesty - Remastered 2009",
+                "uid": "45a9b34e22236398fa63",
+                "uri": "spotify:track:6UCFZ9ZOFRxK8oak7MdPZu"
+              }
+            ],
+            "type": "album",
+            "uri": "spotify:album:0ETFjACtuP2ADo6LFhL6HN",
+            "visualIdentity": {
+              "backgroundBase": {
+                "alpha": 255,
+                "blue": 125,
+                "green": 87,
+                "red": 16
+              },
+              "backgroundTintedBase": {
+                "alpha": 255,
+                "blue": 87,
+                "green": 52,
+                "red": 0
+              },
+              "image": [
+                {
+                  "maxHeight": 300,
+                  "maxWidth": 300,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02dc30583ba717007b00cceb25"
+                },
+                {
+                  "maxHeight": 64,
+                  "maxWidth": 64,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00004851dc30583ba717007b00cceb25"
+                },
+                {
+                  "maxHeight": 640,
+                  "maxWidth": 640,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273dc30583ba717007b00cceb25"
+                }
+              ],
+              "textBase": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 255,
+                "red": 255
+              },
+              "textBrightAccent": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 255,
+                "red": 255
+              },
+              "textSubdued": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 213,
+                "red": 148
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

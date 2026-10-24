@@ -1,28 +1,36 @@
-"""Spotify: public track, album and playlist metadata from the embed pages.
+"""Spotify: matches a track, album, or playlist link to downloadable recordings.
 
-`open.spotify.com/embed/...` serves the metadata as JSON (`__NEXT_DATA__`) and needs no
-account or API key. This provider only reads metadata for now; finding a downloadable
-recording and tagging comes in the following slices (docs/plans/spotify.md).
+Metadata comes from the public embed pages (`open.spotify.com/embed/...`, no account
+or API key). The provider then searches YouTube for the matching recording and lets a
+yt-dlp provider download it, keeping Spotify's title and platform for display
+(docs/plans/spotify.md).
 """
 
 import json
 import re
 import threading
+import time
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from yt_dlp import YoutubeDL
+
 from app.config import settings
+from app.providers import match
 from app.providers.base import (
     AUDIO_OPTIONS,
+    Cancelled,
+    DownloadedFiles,
     DownloadOption,
     MediaInfo,
     MediaKind,
     ProgressCallback,
     ProviderError,
 )
+from app.providers.ytdlp import CACHE_DIR, YtDlpProvider
 from app.urls import host_matches, trusted_thumbnail
 
 DOMAINS = ["spotify.com"]
@@ -40,8 +48,14 @@ _USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/129.0.0.0 Safari/537.36"
 )
+_SEARCH_RESULTS = 10
+# A link is resolved and downloaded right after, so the matched video URL is reused.
+_MATCHED_TTL_SECONDS = 300
+_MATCHED_CACHE_MAX = 32
+_NO_MATCH = "No matching recording was found on YouTube Music."
 
 EntityFetcher = Callable[[str], str]  # embed URL -> page HTML
+Searcher = Callable[[str], list[dict]]  # query -> yt-dlp search entries
 
 
 def fetch_embed(url: str) -> str:
@@ -56,47 +70,97 @@ def fetch_embed(url: str) -> str:
         raise ProviderError("Spotify couldn't be reached. Try again later.") from e
 
 
+def search_youtube(query: str, wanted: int = _SEARCH_RESULTS) -> list[dict[str, Any]]:
+    """A YouTube search as yt-dlp entries. Deprecation warnings for JS runtimes aside,
+    flat entries carry everything the matcher needs."""
+    options = {
+        "quiet": True,
+        "no_warnings": True,
+        "noprogress": True,
+        "allowed_extractors": ["youtube(:.*)?"],
+        "socket_timeout": 20,
+        "retries": 3,
+        "extractor_retries": 2,
+        "cachedir": str(CACHE_DIR),
+    }
+    try:
+        with YoutubeDL(options) as ydl:
+            info = ydl.extract_info(f"ytsearch{wanted}:{query}", download=False)
+    except Exception as e:
+        raise ProviderError(f"The YouTube search failed: {e}") from e
+    return [entry for entry in info.get("entries") or [] if entry]
+
+
 class SpotifyProvider:
     platform = "spotify"
     options = AUDIO_OPTIONS
 
-    def __init__(self, fetch: EntityFetcher = fetch_embed):
+    def __init__(
+        self,
+        fetch: EntityFetcher = fetch_embed,
+        search: Searcher = search_youtube,
+        youtube: YtDlpProvider | None = None,
+    ):
         self._fetch = fetch
+        self._search = search
+        # Downloads run against YouTube, but the job keeps showing "spotify".
+        self._youtube = youtube or YtDlpProvider(
+            platform=self.platform,
+            domains=["youtube.com", "youtu.be", "youtube-nocookie.com"],
+            # Not only "youtube": the search URL needs the search extractor too.
+            extractors=["youtube(:.*)?"],
+            max_filesize=settings.max_file_mb * 1024 * 1024,
+            leaf_extractors={"Youtube"},
+        )
+        self._matched: dict[str, tuple[float, str]] = {}
 
     def supports(self, url: str) -> bool:
         return host_matches(url, DOMAINS) and self._link(url) is not None
 
     def _link(self, url: str) -> tuple[str, str] | None:
         """(type, id) of the link, or None when the path isn't a track, album or playlist."""
-        match = _PATH_RE.match(urlsplit(url).path)
-        return (match.group(1), match.group(2)) if match else None
+        match_ = _PATH_RE.match(urlsplit(url).path)
+        return (match_.group(1), match_.group(2)) if match_ else None
+
+    def _load(self, kind: str, item_id: str) -> dict[str, Any]:
+        try:
+            html = self._fetch(_embed_url(kind, item_id))
+        except (OSError, TimeoutError) as e:
+            raise ProviderError("Spotify couldn't be reached. Try again later.") from e
+        return _entity(html)
 
     def resolve(self, url: str) -> MediaInfo:
         link = self._link(url)
         if link is None:
             raise ProviderError("Only Spotify links to a track, album, or playlist are supported.")
         kind, item_id = link
-        html = self._fetch(f"https://open.spotify.com/embed/{kind}/{item_id}")
-        entity = _entity(html)
-        if entity.get("isPlayable") is False:
-            raise ProviderError("This Spotify content isn't playable.")
-        duration_ms = entity.get("duration")
-        # Album and playlist embeds carry their items; tracks don't.
-        items = entity.get("trackList") or []
-        artists = ", ".join(
-            name for name in (a.get("name") for a in entity.get("artists") or ()) if name
-        )
+        entity = self._load(kind, item_id)
+        title, artists, duration = _track(entity)
+        raw = [item for item in (entity.get("trackList") or []) if item]
+        items = _items(entity)
+        if items is not None:
+            # Collections match and download one recording per entry.
+            return MediaInfo(
+                url=f"https://open.spotify.com/{kind}/{item_id}",
+                platform=self.platform,
+                kind=MediaKind.AUDIO,
+                title=title,
+                uploader=entity.get("subtitle") or None,
+                thumbnail=trusted_thumbnail(_cover(entity), _THUMBNAIL_HOSTS),
+                options=self.options,
+                item_count=min(len(raw), settings.max_playlist_items),
+                total_items=len(raw),
+            )
+        video = self._matched_video(item_id, title, artists, duration)
         return MediaInfo(
-            url=f"https://open.spotify.com/{kind}/{item_id}",
+            url=video,
             platform=self.platform,
             kind=MediaKind.AUDIO,
-            title=entity.get("title") or entity.get("name") or item_id,
-            uploader=artists or entity.get("subtitle") or None,
+            title=title,
+            uploader=", ".join(artists) or None,
             thumbnail=trusted_thumbnail(_cover(entity), _THUMBNAIL_HOSTS),
-            duration=duration_ms / 1000 if duration_ms else None,
+            duration=duration,
             options=self.options,
-            item_count=min(len(items), settings.max_playlist_items) if items else None,
-            total_items=len(items) if items else None,
         )
 
     def download(
@@ -107,18 +171,123 @@ class SpotifyProvider:
         on_progress: ProgressCallback,
         cancel: threading.Event | None = None,
     ) -> list[Path]:
-        raise ProviderError(
-            "Downloading from Spotify isn't supported yet. It's on the roadmap (docs/roadmap.md)."
+        if option not in self.options:
+            raise ProviderError("This download option isn't available for this link.")
+        link = self._link(url)
+        if link is None:
+            raise ProviderError("Only Spotify links to a track, album, or playlist are supported.")
+        kind, item_id = link
+        entity = self._load(kind, item_id)
+        if entity.get("isPlayable") is False:
+            raise ProviderError("This Spotify content isn't playable.")
+        items = _items(entity)
+        if items is None:
+            video = self._matched_video(item_id, *_track(entity)[:3])
+            return self._youtube.download(video, option, out_dir, on_progress, cancel)
+        files: list[Path] = []
+        skipped = 0
+        for index, item in enumerate(items, start=1):
+            _check_cancel(cancel)
+            try:
+                title, artists, duration = _track(item)
+                video = self._matched_video(
+                    item.get("uri", ""),
+                    title,
+                    artists,
+                    duration,
+                )
+                # yt-dlp returns everything in the directory, including files that earlier
+                # entries have already renamed; only the fresh ones belong to this entry.
+                existing = {path.name for path in out_dir.iterdir()}
+                for path in self._youtube.download(video, option, out_dir, on_progress, cancel):
+                    if path.name in existing:
+                        continue
+                    path = path.rename(out_dir / f"{index:02d} | {path.name}")
+                    files.append(path)
+            except ProviderError as e:
+                if e.code == "cancelled":
+                    raise
+                skipped += 1  # One failed entry must not abort the rest.
+        if not files:
+            if not skipped:
+                raise ProviderError("No file was downloaded.")
+            raise ProviderError(
+                f"{skipped} of {len(items)} {kind}s had no matching recording on YouTube Music."
+            )
+        return DownloadedFiles(files, skipped=skipped)
+
+    def _matched_video(
+        self,
+        item_id: str,
+        title: str,
+        artists: list[str],
+        duration: float | None,
+    ) -> str:
+        """The YouTube recording for a track, cached across resolve and download."""
+        now = time.monotonic()
+        cached = self._matched.get(item_id) if item_id else None
+        if cached and now - cached[0] < _MATCHED_TTL_SECONDS:
+            return cached[1]
+        candidates = self._search(_query(title, artists))
+        best = match.best_match(candidates, title, artists, duration)
+        if best is None:
+            raise ProviderError(_NO_MATCH)
+        video = f"https://www.youtube.com/watch?v={best.get('id')}" if best.get("id") else None
+        if not video:
+            raise ProviderError(_NO_MATCH)
+        self._matched = {
+            key: value for key, value in self._matched.items()
+            if now - value[0] < _MATCHED_TTL_SECONDS
+        }
+        if len(self._matched) >= _MATCHED_CACHE_MAX:
+            self._matched.pop(next(iter(self._matched)))
+        if item_id:
+            self._matched[item_id] = (now, video)
+        return video
+
+
+def _embed_url(kind: str, item_id: str) -> str:
+    return f"https://open.spotify.com/embed/{kind}/{item_id}"
+
+
+def _track(entity: dict[str, Any]) -> tuple[str, list[str], float | None]:
+    """(title, artists, duration seconds) of a track or a collection entry."""
+    if entity.get("isPlayable") is False:
+        raise ProviderError("This Spotify content isn't playable.")
+    title = entity.get("title") or entity.get("name") or ""
+    artists = [
+        name
+        for name in (
+            (artist or {}).get("name") for artist in entity.get("artists") or ()
         )
+        if name
+    ] or [name for name in (entity.get("subtitle") or "").split(", ") if name]
+    duration_ms = entity.get("duration")
+    return title, artists, duration_ms / 1000 if duration_ms else None
+
+
+def _items(entity: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The entries of an album or playlist, capped like a yt-dlp playlist; None for a track."""
+    items = entity.get("trackList") or []
+    return [item for item in items if item][: settings.max_playlist_items] or None
+
+
+def _query(title: str, artists: list[str]) -> str:
+    return " ".join([title, *artists]).strip()
+
+
+def _check_cancel(cancel: threading.Event | None) -> None:
+    if cancel is not None and cancel.is_set():
+        raise Cancelled()
 
 
 def _entity(html: str) -> dict[str, Any]:
-    match = _NEXT_DATA_RE.search(html)
-    if not match:
+    match_ = _NEXT_DATA_RE.search(html)
+    if not match_:
         raise ProviderError("Spotify's embed page returned no metadata.")
     entity: Any = None
     try:
-        entity = json.loads(match.group(1))["props"]["pageProps"]["state"]["data"]["entity"]
+        entity = json.loads(match_.group(1))["props"]["pageProps"]["state"]["data"]["entity"]
     except (KeyError, TypeError, json.JSONDecodeError):
         pass
     if not isinstance(entity, dict) or not entity:

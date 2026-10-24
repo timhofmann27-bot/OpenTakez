@@ -41,6 +41,16 @@ def test_spotify_track_metadata():
     assert info.uploader == "Rick Astley"
     assert info.duration == pytest.approx(213.573, abs=5)
     assert info.thumbnail and "spotifycdn.com" in info.thumbnail
+    assert info.url.startswith("https://www.youtube.com/watch?v=")
+
+
+def test_spotify_track_download(tmp_path):
+    provider = default_providers().for_url(SPOTIFY_TRACK)
+    progress = []
+
+    [file] = provider.download(SPOTIFY_TRACK, DownloadOption.AUDIO_MP3, tmp_path, progress.append)
+
+    assert file.suffix == ".mp3"
 
 
 def test_spotify_album_metadata():

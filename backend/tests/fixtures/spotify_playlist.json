@@ -1,0 +1,1132 @@
+{
+  "page": "/playlist/[id]",
+  "props": {
+    "pageProps": {
+      "state": {
+        "data": {
+          "entity": {
+            "attributes": [
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "uri",
+                "value": "spotify:user:spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "status",
+                "value": "PUBLISHED"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "isAlgotorial",
+                "value": "false"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "editorial_profile",
+                "value": "true"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "moveFollowersJobId",
+                "value": "f4e857d1-a699-47fe-b5ea-d3d036ebc357"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "primary_color",
+                "value": "#FFFFFF"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "clips_header_entrypoint",
+                "value": "enabled"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "recs.hasArtists",
+                "value": "spotify:artist:45dkTj5sMRSjrmBSBeiHym,spotify:artist:2qanRMyA5bNuTvz1dK45OP,spotify:artist:790FomKkXshlbRYZFtlgla,spotify:artist:1McMsnEElThX1knmY4oliG,spotify:artist:6P5NO5hzJbuOqSdyPB7SJM"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "autoplay",
+                "value": "spotify:playlist:37i9dQZF1DX0kbJZpiYdZl"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "header_image_url_desktop",
+                "value": "https://i.scdn.co/image/ab6768640000fe89080b80a450614fb4c561d9c3"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "image_url",
+                "value": "https://i.scdn.co/image/ab67686d00003ae06555fc013c0748272fcb874a"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "episode_description",
+                "value": "The hottest 50. Cover: Tate McRae"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "is_video_first",
+                "value": "false"
+              },
+              {
+                "__typename": "PlaylistAttribute",
+                "key": "correlation-id",
+                "value": "ssp~065e95c7f08f568110a6e0754f8315acefaa"
+              }
+            ],
+            "authors": null,
+            "coverArt": {
+              "sources": [
+                {
+                  "height": null,
+                  "url": "https://i.scdn.co/image/ab67706f00000002e8ccdd567fff6a597b87586b",
+                  "width": null
+                }
+              ]
+            },
+            "duration": 0,
+            "format": "format-shows-shuffle",
+            "hasVideo": false,
+            "id": "37i9dQZF1DXcBWIGoYBM5M",
+            "isExplicit": false,
+            "isPlayable": true,
+            "name": "Today\u2019s Top Hits",
+            "playabilityReason": "UNKNOWN",
+            "relatedEntityUri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
+            "releaseDate": null,
+            "subtitle": "Spotify",
+            "title": "Today\u2019s Top Hits",
+            "trackList": [
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/724b097d9dc53e0541de27d199adfe3f610944ba"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 208810,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Tate McRae",
+                "title": "Housewife",
+                "uid": "33345a6b58796e51557934",
+                "uri": "spotify:track:2sFepQNyl1WjpROruP8bJ0"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/68bc3cb0611cfe6569ce56eeb025359233168a69"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 181270,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "AD\u00c9LA",
+                "title": "Nicole Kidman",
+                "uid": "6b754146414d5346426877",
+                "uri": "spotify:track:70cHKK8bHAfJrOGVnfRG9J"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/f6ab45a8375c5bcf6f03161edd9f44c1fad501c8"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 225834,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "KAROL G,\u00a0Judeline,\u00a0rusowsky",
+                "title": "BbY WOW",
+                "uid": "526e6338483751544d4338",
+                "uri": "spotify:track:3h5T5JypYU7huFiVYhv1dr"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/cc5b59142bd150799f61068e522f8aaa120d28c9"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 223935,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Olivia Rodrigo,\u00a0Chappell Roan",
+                "title": "expectations (feat. Chappell Roan)",
+                "uid": "6e4a782b54436844635930",
+                "uri": "spotify:track:3XmwAZpIMNpTJy8faw3ajD"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/8a374e33d78679e1143d7a07797ddfa0225f8586"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 198840,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Ashe",
+                "title": "Stop The Wedding!",
+                "uid": "654e44597543482f767755",
+                "uri": "spotify:track:3zOYmiNOuyDL0ClxJcEJ0T"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/20a1469df9f65a51878811bbe49979c418abc1b7"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 151500,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Malcolm Todd",
+                "title": "Earrings",
+                "uid": "556b796e4767396e376263",
+                "uri": "spotify:track:0eAuGrXyGFYwur9ARUe7LJ"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/0015e9347a45b62215447eba657b2fc3ce279d2d"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 223069,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Tame Impala",
+                "title": "Loser",
+                "uid": "6d2f566d4b543975424441",
+                "uri": "spotify:track:7bxaFZ1O3cHkgLKMsdC3xR"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/9fb8e09c9facc2d9443b6e57ae36d47bf83c01b8"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 197949,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Ariana Grande",
+                "title": "hate that i made you love me",
+                "uid": "33466a6d35577649464373",
+                "uri": "spotify:track:20jbSiX29FDX4oQxBXyUEi"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/46a21f2dd3bdd6c6aa0a6be40f91498ac0572ed7"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 220588,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Zach Bryan,\u00a0Lana Del Rey",
+                "title": "Lies (feat. Lana Del Rey)",
+                "uid": "7931696c6f666e43683259",
+                "uri": "spotify:track:4EVSMqqVEehvyyOBmjNTlA"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/f82f2f3e714a66934fc309e357cbf249ad045f62"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 173975,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "SIENNA SPIRO",
+                "title": "Great Expectation",
+                "uid": "59393259585a3159634b63",
+                "uri": "spotify:track:7ujApz6iFP3PmKIDGcaGbe"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/3b622221c4b4a6c28ef70ed256b47ef825108142"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 225868,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Taylor Swift",
+                "title": "Patient Zero",
+                "uid": "65384a4654507478686867",
+                "uri": "spotify:track:11hcBLPtbMp4aQI6zGQLub"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/1fcd70a1ac1cb767da9402e6f5e1da01d6872830"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 171104,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "LISA",
+                "title": "Tarantino",
+                "uid": "7056335554353232647263",
+                "uri": "spotify:track:3bgnrHHwyYRtz3ykzAVImy"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/a6955a6725dcf614e9915396987847ea0b509580"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 223448,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Shakira,\u00a0Burna Boy",
+                "title": "Dai Dai",
+                "uid": "546e4a384556363067654d",
+                "uri": "spotify:track:0kosUz0jePvjiz4ctmR6wL"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/bf5ab98492256120bd9c48658e9c899c8692f77f"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 97960,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Dominic Fike",
+                "title": "Babydoll",
+                "uid": "6c312f554d48627049346f",
+                "uri": "spotify:track:7yNf9YjeO5JXUE3JEBgnYc"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/ad3f225321f11467402cc47e09f9ea1195f3de91"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 232226,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Ella Langley",
+                "title": "Choosin' Texas",
+                "uid": "67424d3141527444343651",
+                "uri": "spotify:track:65DbTqJKhbwqYbZ1Okr0rc"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/0a36635f94b4e44e6e4f5b7edb3f501d458812d9"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 184000,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Olivia Dean",
+                "title": "Man I Need",
+                "uid": "4c56316f79666c46463673",
+                "uri": "spotify:track:1qbmS6ep2hbBRaEZFpn7BX"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/7559346825a2233855b5fc77e84a954606de3444"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 297090,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Olivia Rodrigo",
+                "title": "the cure",
+                "uid": "54456244394f3755774667",
+                "uri": "spotify:track:4EoJ151oQ5jY48z4RhSE96"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/98af5b6b77831ad55b6d1129148745705a311973"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 180740,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Temper City",
+                "title": "Self Aware",
+                "uid": "456265744d4d5136455934",
+                "uri": "spotify:track:4qW3BbQAwZsrnu8a3ZRdyT"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/a3d0119e3182fbb19636c2a44737fa3e0b71f939"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 184927,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "AD\u00c9LA",
+                "title": "Ain't In LA",
+                "uid": "544535656f47797636364d",
+                "uri": "spotify:track:02HyFYmpzt02VJ8k0CqxKj"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/37719ee745b8ad7a02d04267d7110dd0def1d518"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 197640,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "JADE",
+                "title": "Angel Of My Dreams",
+                "uid": "5572786a3869646d654e55",
+                "uri": "spotify:track:3Zu0AWO9PN2lP2kCls5mkq"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/894b272aa0422aeebe856825b55e5c736a9bc5ee"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 209680,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Olivia Rodrigo",
+                "title": "stupid song",
+                "uid": "486e64713763777246694d",
+                "uri": "spotify:track:4LfCY65LvojKjWEnU7fNN4"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/65040556453e4f1c76bcefebf54a718521588331"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 158494,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "KATSEYE",
+                "title": "Animal",
+                "uid": "67446f7a7745394c334e63",
+                "uri": "spotify:track:3ouNEk0tv5TTi8VWMe1xbX"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/aaf6fc2f4516963243325a71453dd8582cb4dacf"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 178822,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Jamie Miller",
+                "title": "Babydoll",
+                "uid": "6d39574c774c7033437373",
+                "uri": "spotify:track:1o9mAOmNm3wT2NdyGV1Ard"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/6c85f9e4507e93478ee4adb7782f1a35a9d0e1ce"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 339410,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Sam Fender,\u00a0Olivia Dean",
+                "title": "Rein Me In (with Olivia Dean)",
+                "uid": "4f2b4b6c68784541394473",
+                "uri": "spotify:track:7MZHqgTVTnN6xZGYAcEEAf"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/03a64c71a3d7477335cd39a069e0e175e65798b6"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 248866,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Harry Styles",
+                "title": "Coming Up Roses",
+                "uid": "7965492f65555039774751",
+                "uri": "spotify:track:0QPdjsMOUhwouq1NS3HwfQ"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/0194ff4186a1f53bff2cdf6d7660289ca8eb0e7e"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 197142,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "RAYE",
+                "title": "WHERE IS MY HUSBAND!",
+                "uid": "786e3948446c795a4c6930",
+                "uri": "spotify:track:55lijDD6OAjLFFUHU9tcDm"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/2467ff71a7508c57a62112ee5beb996bd6b9e957"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 204068,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Bruno Mars",
+                "title": "Risk It All",
+                "uid": "7967575a2b70705371344d",
+                "uri": "spotify:track:5y2ijHECwFYWqcAHKTZgzD"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/7600d81f153683eb1265f92aa5567cc313658481"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 219864,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Faouzia",
+                "title": "UNETHICAL",
+                "uid": "7a4b4c6e6a4d3457704538",
+                "uri": "spotify:track:6QKpHmO41jkd9pTp0FfmHs"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/3f175c1a53a23119bfe50c9ca04e68d27d3131a5"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 286967,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Noah Kahan",
+                "title": "Orbiter",
+                "uid": "736c7a6d4f707774754863",
+                "uri": "spotify:track:4W6yulge3h7FSy0zGFrNKs"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/e41ce6b82410d81c08baacca2a7169e5ace4287d"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 237117,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Bad Bunny",
+                "title": "DtMF",
+                "uid": "357844753330554b48466b",
+                "uri": "spotify:track:3sK8wGT43QFpWrvNQsrQya"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/369b246146e99c2f6ebabf5dfb9e20df98b8fe65"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 173433,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "GENER8ION,\u00a0Yung Lean",
+                "title": "STORM II",
+                "uid": "70364c36364362374e6138",
+                "uri": "spotify:track:0FZd4IaxB12sUTKSUUGwWq"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/c5bbc379559c92c9d07e2cebf4a1e14029d01331"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 189898,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Zara Larsson",
+                "title": "Midnight Sun",
+                "uid": "424d34524a414c384a5377",
+                "uri": "spotify:track:37UCSVSqiPGdR1DijOFyYY"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/7d860804d259f81b4a7bc04900a5410d99995fd4"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 219743,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Dave,\u00a0Tems",
+                "title": "Raindance (feat. Tems)",
+                "uid": "73624a6c624e68442f5863",
+                "uri": "spotify:track:3oTuTpF1F3A7rEC6RKsMRz"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/1de9b315e1aa811aedaf905b1058b668b2d3146e"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 237344,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Drake",
+                "title": "Janice STFU",
+                "uid": "6e4b42734c71735977726f",
+                "uri": "spotify:track:514joG57v4yKTsfQmz7stz"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/7ffa15bbf70382813f8661408e976cc41655b367"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 170859,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "STELLA LEFTY",
+                "title": "Boston",
+                "uid": "674865434a50336c336e30",
+                "uri": "spotify:track:36idurZmYRjJ56KQ8JD9bN"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/4feadd4524eee165380031ed90bdff09daacb902"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 218388,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Drake,\u00a0Don Toliver",
+                "title": "Solar Eclipse (feat. Don Toliver)",
+                "uid": "436537546b564b4d444f4d",
+                "uri": "spotify:track:4IAWZw00ZI9DLKDjesx86u"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/d990a355be1d84adc0882bda733862fba7767e70"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 176453,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Justin Bieber",
+                "title": "DAISIES",
+                "uid": "524f77726c6e33562f424d",
+                "uri": "spotify:track:5BZsQlgw21vDOAjoqkNgKb"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/72b6457625435b7f64c345e86930e5f0071c559c"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 170584,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Steve Lacy",
+                "title": "oh yeah?",
+                "uid": "396c5766725164616f4155",
+                "uri": "spotify:track:22NHkFYbgxB2Zirj29Gbp8"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/f1e7acbb1c04e8ba21d08d2402cf069a8eed8f96"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 177428,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Alyssa Grace",
+                "title": "bloodstream",
+                "uid": "54744f657931492b653541",
+                "uri": "spotify:track:2oWFJJW9d1bIra3zHjR6GO"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/e0ea7353932017364bdb12dc776e89b360abac42"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 169000,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Olivia Dean",
+                "title": "So Easy (To Fall In Love)",
+                "uid": "4b61393274303844667349",
+                "uri": "spotify:track:6sGIMrtIzQjdzNndVxe397"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/4e369f5cce22a4bcc212166ee320dc8679ce9c79"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 255984,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Noah Kahan,\u00a0The Hunger Games",
+                "title": "Draw You Out - From The Hunger Games: Sunrise on the Reaping - The Album",
+                "uid": "76654b4c42765530726851",
+                "uri": "spotify:track:5KTcGJKm4HgLhLt8Tc7EQ5"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/37c21b6b0df9b7156527d0729a58b6db37c88a0a"
+                },
+                "contentRatings": {
+                  "labels": [
+                    "EXPLICIT"
+                  ]
+                },
+                "duration": 213645,
+                "entityType": "track",
+                "isExplicit": true,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Sabrina Carpenter",
+                "title": "Manchild",
+                "uid": "49416d4a6e727436366130",
+                "uri": "spotify:track:42UBPzRMh5yyz0EDPr6fr1"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/cc3201e7ed85d09f1683e591fd2eb964ea7247a6"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 184761,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "PinkPantheress,\u00a0Zara Larsson",
+                "title": "Stateside + Zara Larsson",
+                "uid": "587155366f63585955486b",
+                "uri": "spotify:track:1DwscornXpj8fmOmYVlqZt"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/4c09f53084e36b6c85f8b2a44893c226a3194f42"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 144101,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Dominic Fike",
+                "title": "White Keys",
+                "uid": "4742363948376259502f38",
+                "uri": "spotify:track:5ViLKrbyL3HD6wsq3AB9eI"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/d3b9a6318dcc942387b69c677a80377044856d69"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 212973,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "Bruno Mars",
+                "title": "I Just Might",
+                "uid": "37364663397a6a784a7041",
+                "uri": "spotify:track:12bYYQaLqHliSXvRIYlq8G"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/d46acdc8f94c6fa471388c7a10c619bb08c88197"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 209066,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "sombr",
+                "title": "Homewrecker",
+                "uid": "4e3870615158616d517349",
+                "uri": "spotify:track:7tICCrK3CcyRFKza7yrR0z"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/90e14dd98b61140a5259ce400de788704d406742"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 156393,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "HUGEL,\u00a0SOLTO (FR)",
+                "title": "Jamaican (Bam Bam)",
+                "uid": "6e4a4c6f58487153565a41",
+                "uri": "spotify:track:7e4zDInS6tA2jwzphvs2Ay"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/5fada77b20c9b592ea707bf74334195c2b8a125f"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 185806,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "F3miii",
+                "title": "NOBLE",
+                "uid": "7753326141546139436e6b",
+                "uri": "spotify:track:2LSmH4vxyRhkJ2pPqcmkXw"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/b55c8fa4e31192a3e35ad53d3e889733f9cd9da1"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 191076,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "ANOTR,\u00a054 Ultra",
+                "title": "Talk To You (ft. 54 Ultra)",
+                "uid": "4f32652f723057344f7730",
+                "uri": "spotify:track:0kl6Ozan3fuUdCl6TlB15v"
+              },
+              {
+                "audioPreview": {
+                  "format": "MP3_96",
+                  "url": "https://p.scdn.co/mp3-preview/acafb81cc609de53b9687a40f214f79d828b6947"
+                },
+                "contentRatings": {
+                  "labels": []
+                },
+                "duration": 159007,
+                "entityType": "track",
+                "isExplicit": false,
+                "isNineteenPlus": false,
+                "isPlayable": true,
+                "playabilityReason": "PLAYABLE",
+                "subtitle": "BTS",
+                "title": "SWIM",
+                "uid": "58687561714a7232426363",
+                "uri": "spotify:track:68lbSrXDORS51pmyjZv712"
+              }
+            ],
+            "type": "playlist",
+            "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
+            "visualIdentity": {
+              "backgroundBase": {
+                "alpha": 255,
+                "blue": 98,
+                "green": 85,
+                "red": 71
+              },
+              "backgroundTintedBase": {
+                "alpha": 255,
+                "blue": 64,
+                "green": 52,
+                "red": 40
+              },
+              "image": [
+                {
+                  "maxHeight": 64,
+                  "maxWidth": 64,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706f00000001e8ccdd567fff6a597b87586b"
+                },
+                {
+                  "maxHeight": 300,
+                  "maxWidth": 300,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706f00000002e8ccdd567fff6a597b87586b"
+                },
+                {
+                  "maxHeight": 640,
+                  "maxWidth": 640,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706f00000003e8ccdd567fff6a597b87586b"
+                }
+              ],
+              "textBase": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 255,
+                "red": 255
+              },
+              "textBrightAccent": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 255,
+                "red": 255
+              },
+              "textSubdued": {
+                "alpha": 255,
+                "blue": 223,
+                "green": 207,
+                "red": 192
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
