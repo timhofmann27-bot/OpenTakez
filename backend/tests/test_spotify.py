@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
+from mutagen.id3 import ID3
 
 from app.config import settings
 from app.providers import default_providers
@@ -79,7 +80,10 @@ def collection_entity() -> dict:
         "title": "Abbey Road (Remastered 2009)",
         "subtitle": "The Beatles",
         "isPlayable": True,
-        "trackList": [{"title": f"Track {n}"} for n in range(17)],
+        "trackList": [
+            {"title": f"Track {n}", "subtitle": "The Beatles", "duration": 213000}
+            for n in range(17)
+        ],
         # fmt: off
         "visualIdentity": {
             "image": [{"url": "https://image-cdn-ak.spotifycdn.com/i", "maxWidth": 1}]
@@ -235,9 +239,24 @@ def test_download_track(tmp_path):
 
     files = provider.download(TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, progress.append)
 
-    assert files == [tmp_path / "song.mp3"]
+    assert files == [tmp_path / "Never Gonna Give You Up.mp3"]
     assert any(p.phase == "downloading" for p in progress)
     assert any(p.phase == "processing" for p in progress)
+
+
+def test_download_track_writes_spotify_tags(tmp_path):
+    youtube, _ = fake_youtube(files=("song.mp3",))
+    provider = make_provider(
+        embed_html(track_entity()), search=perfect_search, youtube=youtube
+    )
+
+    provider.download(TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None)
+
+    tags = ID3(tmp_path / "Never Gonna Give You Up.mp3")
+    assert tags["TIT2"].text[0] == "Never Gonna Give You Up"
+    assert tags["TPE1"].text[0] == "Rick Astley"
+    # Track embeds carry no album name, so none may be invented.
+    assert "TALB" not in tags
 
 
 def test_download_collection_persists_items_in_order(tmp_path):
@@ -253,10 +272,13 @@ def test_download_collection_persists_items_in_order(tmp_path):
         COLLECTION_URLS[1], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None
     )
 
-    assert [f.name for f in files] == ["01 | a.mp3", "02 | a.mp3"]
+    assert [f.name for f in files] == ["01 | Song X.mp3", "02 | Song Y.mp3"]
     assert files.skipped == 0
-    for name in ("01 | a.mp3", "02 | a.mp3"):
+    for name in ("01 | Song X.mp3", "02 | Song Y.mp3"):
         assert (tmp_path / name).read_bytes()
+    assert ID3(tmp_path / "01 | Song X.mp3")["TIT2"].text[0] == "Song X"
+    # A playlist is not an album: its title stays out of the tags.
+    assert "TALB" not in ID3(tmp_path / "01 | Song X.mp3")
 
 
 def test_download_collection_skips_failed_matches(tmp_path):
@@ -272,8 +294,28 @@ def test_download_collection_skips_failed_matches(tmp_path):
         COLLECTION_URLS[1], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None
     )
 
-    assert [f.name for f in files] == ["01 | a.mp3"]
+    assert [f.name for f in files] == ["01 | Song X.mp3"]
     assert files.skipped == 1
+
+
+def test_download_album_carries_album_and_number_tags(tmp_path):
+    def keyed_search(query: str) -> list[dict]:
+        if query == "Track 1 The Beatles":
+            return [search_entry(id="t1", title="Track 1", uploader="The Beatles - Topic")]
+        return []  # every other entry is skipped
+
+    youtube, _ = fake_youtube(files=("a.mp3",))
+    provider = make_provider(embed_html(collection_entity()), search=keyed_search, youtube=youtube)
+
+    files = provider.download(
+        COLLECTION_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None
+    )
+
+    assert [f.name for f in files] == ["02 | Track 1.mp3"]
+    assert files.skipped == 16
+    tags = ID3(tmp_path / "02 | Track 1.mp3")
+    assert tags["TALB"].text[0] == "Abbey Road (Remastered 2009)"
+    assert tags["TRCK"].text[0] == "2/17"
 
 
 def test_download_cancelled(tmp_path):

@@ -4,6 +4,7 @@ import json
 import subprocess
 
 import pytest
+from mutagen.id3 import ID3
 
 from app.providers import default_providers
 from app.providers.base import DownloadOption, MediaKind, ProviderError
@@ -50,7 +51,11 @@ def test_spotify_track_download(tmp_path):
 
     [file] = provider.download(SPOTIFY_TRACK, DownloadOption.AUDIO_MP3, tmp_path, progress.append)
 
-    assert file.suffix == ".mp3"
+    assert file.name == "Never Gonna Give You Up.mp3"
+    tags = ID3(file)
+    assert tags["TIT2"].text[0] == "Never Gonna Give You Up"
+    assert tags["TPE1"].text[0] == "Rick Astley"
+    assert tags.getall("APIC")  # The Spotify cover is embedded.
 
 
 def test_spotify_album_metadata():

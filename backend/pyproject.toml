@@ -10,6 +10,7 @@ dependencies = [
     "pydantic-settings>=2.6",
     # curl-cffi: browser impersonation, required for TikTok.
     "yt-dlp[default,curl-cffi]",
+    "mutagen>=1.48.1",
 ]
 
 [dependency-groups]

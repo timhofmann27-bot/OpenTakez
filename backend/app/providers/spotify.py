@@ -1,8 +1,9 @@
 """Spotify: matches a track, album, or playlist link to downloadable recordings.
 
 Metadata comes from the public embed pages (`open.spotify.com/embed/...`, no account
-or API key). The provider then searches YouTube for the matching recording and lets a
-yt-dlp provider download it, keeping Spotify's title and platform for display
+or API key). The provider then searches YouTube for the matching recording, lets a
+yt-dlp provider download it, rewrites the tags with the Spotify title, artists,
+album, and cover via mutagen, and names each file after its Spotify entry
 (docs/plans/spotify.md).
 """
 
@@ -30,6 +31,7 @@ from app.providers.base import (
     ProgressCallback,
     ProviderError,
 )
+from app.providers.tagging import image_mime, tag_audio
 from app.providers.ytdlp import CACHE_DIR, YtDlpProvider
 from app.urls import host_matches, trusted_thumbnail
 
@@ -53,6 +55,8 @@ _SEARCH_RESULTS = 10
 _MATCHED_TTL_SECONDS = 300
 _MATCHED_CACHE_MAX = 32
 _NO_MATCH = "No matching recording was found on YouTube Music."
+# Bounded cover reads keep a hostile or oversized image from stalling a download.
+_MAX_COVER_BYTES = 4_000_000
 
 EntityFetcher = Callable[[str], str]  # embed URL -> page HTML
 Searcher = Callable[[str], list[dict]]  # query -> yt-dlp search entries
@@ -180,12 +184,27 @@ class SpotifyProvider:
         entity = self._load(kind, item_id)
         if entity.get("isPlayable") is False:
             raise ProviderError("This Spotify content isn't playable.")
+        # The cover is fetched once; a failed or hostile fetch only removes the artwork.
+        cover = self._cover_bytes(entity)
         items = _items(entity)
         if items is None:
-            video = self._matched_video(item_id, *_track(entity)[:3])
-            return self._youtube.download(video, option, out_dir, on_progress, cancel)
+            title, artists, duration = _track(entity)
+            video = self._matched_video(item_id, title, artists, duration)
+            fresh = self._youtube.download(video, option, out_dir, on_progress, cancel)
+            return self._finalize(
+                fresh,
+                out_dir,
+                title=title,
+                artists=artists,
+                album=None,
+                index=None,
+                total=None,
+                cover=cover,
+            )
         files: list[Path] = []
         skipped = 0
+        # A playlist carries its own title, but only genuine albums are the album.
+        album = entity.get("title") if kind == "album" else None
         for index, item in enumerate(items, start=1):
             _check_cancel(cancel)
             try:
@@ -199,11 +218,20 @@ class SpotifyProvider:
                 # yt-dlp returns everything in the directory, including files that earlier
                 # entries have already renamed; only the fresh ones belong to this entry.
                 existing = {path.name for path in out_dir.iterdir()}
-                for path in self._youtube.download(video, option, out_dir, on_progress, cancel):
-                    if path.name in existing:
-                        continue
-                    path = path.rename(out_dir / f"{index:02d} | {path.name}")
-                    files.append(path)
+                fresh = self._youtube.download(video, option, out_dir, on_progress, cancel)
+                fresh = [path for path in fresh if path.name not in existing]
+                files.extend(
+                    self._finalize(
+                        fresh,
+                        out_dir,
+                        title=title,
+                        artists=artists,
+                        album=album,
+                        index=index,
+                        total=len(items),
+                        cover=cover,
+                    )
+                )
             except ProviderError as e:
                 if e.code == "cancelled":
                     raise
@@ -215,6 +243,59 @@ class SpotifyProvider:
                 f"{skipped} of {len(items)} {kind}s had no matching recording on YouTube Music."
             )
         return DownloadedFiles(files, skipped=skipped)
+
+    def _finalize(
+        self,
+        files: list[Path],
+        out_dir: Path,
+        title: str,
+        artists: list[str],
+        album: str | None,
+        index: int | None,
+        total: int | None,
+        cover: bytes | None,
+    ) -> list[Path]:
+        """Write the Spotify metadata onto each fresh recording and name it after the
+        entry, like `01 | Firestarter.mp3`; duplicate names are numbered, never merged."""
+        taken = {other.name for other in out_dir.iterdir()}
+        prefix = "" if index is None else f"{index:02d} | "
+        renamed = []
+        for path in files:
+            taken.discard(path.name)  # The old name must be free for a new file.
+            tag_audio(
+                path,
+                title=title,
+                artists=artists,
+                album=album,
+                track=index,
+                total=total,
+                cover=cover,
+            )
+            stem = _safe_stem(title)
+            name = f"{prefix}{stem}{path.suffix}"
+            counter = 2
+            while name in taken:
+                name = f"{prefix}{stem} ({counter}){path.suffix}"
+                counter += 1
+            taken.add(name)
+            renamed.append(path.rename(out_dir / name))
+        return renamed
+
+    def _cover_bytes(self, entity: dict[str, Any]) -> bytes | None:
+        """The cover of the link as image bytes for embedding. Cosmetic only: a failed
+        fetch or an unknown format returns None instead of failing the download."""
+        url = _cover(entity)
+        if not url:
+            return None
+        request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+        try:
+            with urllib.request.urlopen(
+                request, timeout=settings.spotify_embed_timeout
+            ) as response:
+                data = response.read(_MAX_COVER_BYTES + 1)
+        except (OSError, TimeoutError):
+            return None
+        return data if image_mime(data) and len(data) <= _MAX_COVER_BYTES else None
 
     def _matched_video(
         self,
@@ -274,6 +355,23 @@ def _items(entity: dict[str, Any]) -> list[dict[str, Any]] | None:
 
 def _query(title: str, artists: list[str]) -> str:
     return " ".join([title, *artists]).strip()
+
+
+# Characters Windows denies in names stay denied here, so ZIP files unpack cleanly.
+_UNSAFE_NAME_RE = re.compile(r'[\\/:*?"<>|\x00-\x1f\x7f]')
+_WINDOWS_RESERVED = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {f"{kind}{number}" for kind in ("COM", "LPT") for number in range(1, 10)}
+)
+
+
+def _safe_stem(title: str) -> str:
+    """A file-name stem out of a Spotify title: no forbidden characters or dots, and a
+    length that no filesystem treats as a path overflow."""
+    stem = _UNSAFE_NAME_RE.sub("", title).strip().rstrip(". ")[:150] or "download"
+    if stem.upper() in _WINDOWS_RESERVED:
+        stem = f"OpenTakez-{stem}"
+    return stem
 
 
 def _check_cancel(cancel: threading.Event | None) -> None:
