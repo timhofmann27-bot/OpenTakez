@@ -21,19 +21,17 @@ See the [changelog](../CHANGELOG.md) for details.
 An [F-Droid](https://f-droid.org) listing, once the app has settled. It needs a reproducible
 build setup and a review of the bundled binaries (yt-dlp, Python, ffmpeg).
 
-## Planned: Spotify
+## Planned: Spotify on Android
 
-Spotify links (tracks, albums, playlists) will be supported **without taking any audio from
-Spotify**:
+Spotify support is implemented on the backend (unreleased; see the [changelog](../CHANGELOG.md)):
+tracks, albums, and playlists download **without taking any audio from Spotify** — the metadata
+comes from the public embed pages (no account or API key), the recording is matched on YouTube
+Music and tagged with the Spotify metadata and cover. See the
+[plan](plans/spotify.md) for the details.
 
-1. Read the public metadata (title, artists, album, duration, cover) from Spotify's public embed
-   pages (`https://open.spotify.com/embed/track/...`), which need no account or API key.
-2. Search for the matching recording on YouTube Music and pick the best match by title,
-   artists, and duration.
-3. Download that recording and tag it with the Spotify metadata and cover.
-
-Optionally, instance owners can add their own Spotify API credentials for more reliable
-metadata (for example long playlists). This stays optional on purpose.
+The Android app answers "not supported" for Spotify links so far. It routes links itself
+(`core/Platforms.kt`), and matching only runs on the server, so Spotify links will use the
+server engine instead of downloading on the phone.
 
 **Why not API-first.** Since February 2026, Spotify's Web API is much harder to use for a
 self-hosted project
