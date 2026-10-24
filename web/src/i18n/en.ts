@@ -91,7 +91,7 @@ export const en = {
   'settings.cookies.intro':
     'Some content, like Instagram photos and stories, is only available when logged in. Upload a cookies.txt exported from your browser for that platform.',
   'settings.cookies.warning':
-    'The server uses this login for downloads. Platforms can rate-limit or ban accounts used this way, so use a secondary account. The file stays on the server until you delete it.',
+    'The server uses this login for downloads. Platforms can rate-limit or ban accounts used this way, so use a secondary account, keep downloads few, and run the server in the same network you exported from if you can. The file stays on the server until you delete it.',
   'settings.cookies.howto':
     'Export with a browser extension that saves cookies.txt (Netscape format) while logged in.',
   'settings.cookies.upload': 'Upload cookies.txt',
@@ -110,6 +110,35 @@ export const en = {
   'settings.cookies.tooLarge': 'That file is too large for a cookies.txt.',
   'settings.cookies.insecure':
     'Uploads are disabled over an unencrypted connection. Use HTTPS so the login can’t be intercepted.',
+  'settings.cookies.flagged':
+    '{platform} flagged this login. The cookies are paused to protect the account.',
+  'settings.cookies.release': 'Use anyway',
+  'settings.cookies.released': 'Cookies active again',
+  'error.accountFlagged':
+    '{platform} flagged this login. The cookies are paused: check the account, then upload new cookies in Settings.',
+  'error.accountFlaggedGeneric':
+    'The platform flagged this login. The cookies are paused: check the account, then upload new cookies in Settings.',
+
+  'theme.toLight': 'Switch to light theme',
+  'theme.toDark': 'Switch to dark theme',
+  'appearance.title': 'Appearance',
+  'appearance.theme': 'Theme',
+  'appearance.theme.system': 'System',
+  'appearance.theme.light': 'Light',
+  'appearance.theme.dark': 'Dark',
+  'appearance.accent': 'Accent colour',
+  'appearance.accent.violet': 'Violet',
+  'appearance.accent.blue': 'Blue',
+  'appearance.accent.teal': 'Teal',
+  'appearance.accent.green': 'Green',
+  'appearance.accent.rose': 'Rose',
+  'appearance.accent.orange': 'Orange',
+  'appearance.accent.custom': 'Custom colour',
+  'appearance.custom': 'Pick your own colour',
+  'appearance.customHint': 'Adjusted automatically so buttons and focus rings stay readable.',
+  'appearance.oled': 'Pure black background',
+  'appearance.oledHint': 'Saves power on OLED screens. Dark theme only.',
+  'appearance.reset': 'Reset appearance',
 } as const
 
 export type MessageKey = keyof typeof en

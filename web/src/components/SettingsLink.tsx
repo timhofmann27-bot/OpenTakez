@@ -12,7 +12,7 @@ export function SettingsLink() {
         event.preventDefault()
         navigate('/settings')
       }}
-      className="inline-flex min-h-11 items-center self-start rounded-lg px-1 text-sm font-medium text-accent underline underline-offset-2"
+      className="inline-flex min-h-11 items-center self-start rounded-lg px-1 text-sm font-medium text-accent-text underline underline-offset-2"
     >
       {t('nav.settings')}
     </a>

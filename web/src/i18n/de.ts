@@ -94,7 +94,7 @@ export const de = {
   'settings.cookies.intro':
     'Manche Inhalte, etwa Instagram-Fotos und Storys, gibt es nur mit Login. Lade dafür eine aus deinem Browser exportierte cookies.txt für die Plattform hoch.',
   'settings.cookies.warning':
-    'Der Server nutzt diesen Login für Downloads. Plattformen können so genutzte Accounts drosseln oder sperren, nimm deshalb einen Zweit-Account. Die Datei bleibt auf dem Server, bis du sie löschst.',
+    'Der Server nutzt diesen Login für Downloads. Plattformen können so genutzte Accounts drosseln oder sperren, nimm deshalb einen Zweit-Account, lade nur wenig herunter und betreibe den Server möglichst im selben Netz, aus dem du exportiert hast. Die Datei bleibt auf dem Server, bis du sie löschst.',
   'settings.cookies.howto':
     'Exportiere sie eingeloggt mit einer Browser-Erweiterung, die cookies.txt (Netscape-Format) speichert.',
   'settings.cookies.upload': 'cookies.txt hochladen',
@@ -113,4 +113,33 @@ export const de = {
   'settings.cookies.tooLarge': 'Die Datei ist zu groß für eine cookies.txt.',
   'settings.cookies.insecure':
     'Hochladen ist über eine unverschlüsselte Verbindung gesperrt. Nutze HTTPS, damit der Login nicht abgefangen werden kann.',
+  'settings.cookies.flagged':
+    '{platform} hat diesen Login markiert. Die Cookies sind pausiert, um den Account zu schützen.',
+  'settings.cookies.release': 'Trotzdem nutzen',
+  'settings.cookies.released': 'Cookies wieder aktiv',
+  'error.accountFlagged':
+    '{platform} hat diesen Login markiert. Die Cookies sind pausiert: Prüfe den Account und lade danach in den Einstellungen neue Cookies hoch.',
+  'error.accountFlaggedGeneric':
+    'Die Plattform hat diesen Login markiert. Die Cookies sind pausiert: Prüfe den Account und lade danach in den Einstellungen neue Cookies hoch.',
+
+  'theme.toLight': 'Zum hellen Design wechseln',
+  'theme.toDark': 'Zum dunklen Design wechseln',
+  'appearance.title': 'Darstellung',
+  'appearance.theme': 'Design',
+  'appearance.theme.system': 'System',
+  'appearance.theme.light': 'Hell',
+  'appearance.theme.dark': 'Dunkel',
+  'appearance.accent': 'Akzentfarbe',
+  'appearance.accent.violet': 'Violett',
+  'appearance.accent.blue': 'Blau',
+  'appearance.accent.teal': 'Türkis',
+  'appearance.accent.green': 'Grün',
+  'appearance.accent.rose': 'Rosa',
+  'appearance.accent.orange': 'Orange',
+  'appearance.accent.custom': 'Eigene Farbe',
+  'appearance.custom': 'Eigene Farbe wählen',
+  'appearance.customHint': 'Wird automatisch angepasst, damit Buttons und Fokusrahmen lesbar bleiben.',
+  'appearance.oled': 'Reines Schwarz als Hintergrund',
+  'appearance.oledHint': 'Spart Strom auf OLED-Displays. Nur im dunklen Design.',
+  'appearance.reset': 'Darstellung zurücksetzen',
 } satisfies Record<MessageKey, string>

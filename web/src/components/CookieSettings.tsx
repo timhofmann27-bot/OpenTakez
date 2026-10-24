@@ -142,9 +142,12 @@ function CookieRow({
     lines.push({ text: t('settings.cookies.none'), tone: 'muted' })
   } else {
     lines.push({ text: t('settings.cookies.present', { count: status.cookie_count }), tone: 'muted' })
-    if (status.expired) lines.push({ text: t('settings.cookies.expired'), tone: 'danger' })
-    else if (status.earliest_expiry) {
-      const when = date(status.earliest_expiry)
+    const expiry = status.latest_expiry ?? status.earliest_expiry
+    if (status.flagged) lines.push({ text: t('settings.cookies.flagged', { platform: name }), tone: 'danger' })
+    else if (status.expired) lines.push({ text: t('settings.cookies.expired'), tone: 'danger' })
+    else if (expiry) {
+      // The login outlives short-lived helper cookies, so the latest date is the honest one.
+      const when = date(expiry)
       if (when) lines.push({ text: t('settings.cookies.expires', { date: when }), tone: 'muted' })
     }
     if (status.uploaded_at) {
@@ -175,6 +178,23 @@ function CookieRow({
       setError(
         e instanceof ApiError && e.status === 413 ? t('settings.cookies.tooLarge') : errorMessage(e, t),
       )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function release() {
+    if (inactive || !status) return
+    setError('')
+    setIgnored(0)
+    setDone('')
+    setBusy(true)
+    try {
+      await api.cookies.release(platform)
+      onChange({ ...status, flagged: false })
+      setDone(t('settings.cookies.released'))
+    } catch (e) {
+      setError(errorMessage(e, t))
     } finally {
       setBusy(false)
     }
@@ -242,6 +262,17 @@ function CookieRow({
         >
           {present ? t('settings.cookies.replace') : t('settings.cookies.upload')}
         </button>
+        {status?.flagged && (
+          <button
+            type="button"
+            aria-disabled={inactive}
+            onClick={release}
+            aria-label={`${t('settings.cookies.release')}: ${name}`}
+            className={`${buttonClass} bg-surface-2`}
+          >
+            {t('settings.cookies.release')}
+          </button>
+        )}
         {present && (
           <button
             type="button"

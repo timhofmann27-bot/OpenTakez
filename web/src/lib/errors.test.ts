@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { translate } from '../i18n'
 import { ApiError } from './api'
-import { errorMessage, guessPlatform } from './errors'
+import { errorMessage, guessPlatform, isLoginRequired } from './errors'
 
 const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) =>
   translate('en', key, vars)
@@ -25,6 +25,13 @@ describe('errorMessage', () => {
     expect(errorMessage(error, t, 'instagram')).toBe(
       'This needs a login. Upload cookies for Instagram in Settings.',
     )
+  })
+
+  it('maps account_flagged to a hint that says the cookies are paused', () => {
+    const error = new ApiError(422, 'Instagram flagged this login.', 'account_flagged')
+    expect(errorMessage(error, t, 'instagram')).toContain('Instagram flagged this login. The cookies are paused')
+    expect(errorMessage(error, t)).toContain('The platform flagged this login.')
+    expect(isLoginRequired(error)).toBe(true)
   })
 
   it('drops the platform from the login hint when it is unknown', () => {

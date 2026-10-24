@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AppearanceSettings } from '../components/AppearanceSettings'
 import { CookieSettings } from '../components/CookieSettings'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
@@ -124,6 +125,8 @@ export function Settings() {
       </form>
 
       <CookieSettings />
+
+      <AppearanceSettings />
 
       <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface p-4 shadow-card">
         <label htmlFor="language" className="text-sm font-medium">

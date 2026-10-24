@@ -150,6 +150,9 @@ export const api = {
       }),
     remove: (platform: string) =>
       request<void>(`/api/cookies/${encodeURIComponent(platform)}`, { method: 'DELETE' }),
+    /** Use the cookies again after the server paused them. */
+    release: (platform: string) =>
+      request<void>(`/api/cookies/${encodeURIComponent(platform)}/flag`, { method: 'DELETE' }),
   },
 }
 

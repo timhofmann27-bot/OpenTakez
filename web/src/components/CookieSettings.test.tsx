@@ -44,6 +44,41 @@ describe('CookieSettings', () => {
     expect(screen.getByRole('button', { name: 'Upload cookies.txt: Facebook' })).toBeInTheDocument()
   })
 
+  it('shows the longest-lived cookie as the expiry, not the earliest', async () => {
+    vi.spyOn(api.cookies, 'list').mockResolvedValue([
+      status('instagram', {
+        present: true,
+        cookie_count: 2,
+        earliest_expiry: '2026-10-24T00:00:00Z',
+        latest_expiry: '2027-10-01T00:00:00Z',
+      }),
+    ])
+
+    render(<CookieSettings />)
+
+    expect(await screen.findByText(/^Expires .*2027/)).toBeInTheDocument()
+  })
+
+  it('shows a paused login and releases it', async () => {
+    vi.spyOn(api.cookies, 'list').mockResolvedValue([
+      status('instagram', { present: true, cookie_count: 4, flagged: true, latest_expiry: '2027-10-01T00:00:00Z' }),
+    ])
+    const release = vi.spyOn(api.cookies, 'release').mockResolvedValue(undefined)
+    render(<CookieSettings />)
+
+    expect(
+      await screen.findByText('Instagram flagged this login. The cookies are paused to protect the account.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^Expires /)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use anyway: Instagram' }))
+
+    expect(release).toHaveBeenCalledWith('instagram')
+    await waitFor(() => expect(screen.queryByText(/flagged this login/)).not.toBeInTheDocument())
+    expect(screen.getByText(/^Expires /)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Use anyway/ })).not.toBeInTheDocument()
+  })
+
   it('uploads a file and reports ignored cookies', async () => {
     vi.spyOn(api.cookies, 'list').mockResolvedValue([])
     const put = vi.spyOn(api.cookies, 'put').mockResolvedValue({

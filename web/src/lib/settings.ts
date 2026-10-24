@@ -1,4 +1,5 @@
 import { createStore, storage, useStore } from './store'
+import type { AccentId, ThemeMode } from './theme'
 
 export type Lang = 'de' | 'en'
 
@@ -7,7 +8,16 @@ export type Settings = {
   serverUrl: string
   token: string
   lang: Lang
+  theme: ThemeMode
+  accent: AccentId
+  /** `#rrggbb`, used when `accent` is `custom`. */
+  customAccent: string
+  /** Pure black background in the dark theme. */
+  oled: boolean
 }
+
+const ACCENT_IDS = ['violet', 'blue', 'teal', 'green', 'rose', 'orange', 'custom']
+const THEMES = ['system', 'light', 'dark']
 
 const KEY = 'opentakez.settings'
 
@@ -16,13 +26,25 @@ function detectLang(): Lang {
 }
 
 function load(): Settings {
-  const defaults: Settings = { serverUrl: '', token: '', lang: detectLang() }
+  const defaults: Settings = {
+    serverUrl: '',
+    token: '',
+    lang: detectLang(),
+    theme: 'system',
+    accent: 'violet',
+    customAccent: '#14b8a6',
+    oled: false,
+  }
   try {
     const saved = JSON.parse(storage.get(KEY) ?? '{}')
     return {
       serverUrl: typeof saved?.serverUrl === 'string' ? saved.serverUrl : defaults.serverUrl,
       token: typeof saved?.token === 'string' ? saved.token : defaults.token,
       lang: saved?.lang === 'de' || saved?.lang === 'en' ? saved.lang : defaults.lang,
+      theme: THEMES.includes(saved?.theme) ? saved.theme : defaults.theme,
+      accent: ACCENT_IDS.includes(saved?.accent) ? saved.accent : defaults.accent,
+      customAccent: /^#[0-9a-f]{6}$/i.test(saved?.customAccent) ? saved.customAccent : defaults.customAccent,
+      oled: saved?.oled === true,
     }
   } catch {
     return defaults

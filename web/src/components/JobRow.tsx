@@ -18,13 +18,20 @@ export const JobRow = memo(function JobRow({ view }: { view: JobView }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const loginRequired = job.status === 'error' && job.error_code === 'login_required'
+  const errored = job.status === 'error'
+  const flagged = errored && job.error_code === 'account_flagged'
+  const loginRequired = errored && (job.error_code === 'login_required' || flagged)
   const platform = info.platform || job.platform
-  const errorText = loginRequired
-    ? platform
-      ? t('error.loginRequired', { platform: platformName(platform) })
-      : t('error.loginRequiredGeneric')
-    : (job.error ?? t('error.unknown', { status: '' }))
+  const named = platform ? { platform: platformName(platform) } : undefined
+  const errorText = flagged
+    ? named
+      ? t('error.accountFlagged', named)
+      : t('error.accountFlaggedGeneric')
+    : loginRequired
+      ? named
+        ? t('error.loginRequired', named)
+        : t('error.loginRequiredGeneric')
+      : (job.error ?? t('error.unknown', { status: '' }))
 
   // Announced to screen readers only when the state changes, not on every progress tick.
   const announcement = (() => {
