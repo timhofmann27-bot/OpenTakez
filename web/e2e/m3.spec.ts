@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { MEDIA, mockApi } from './mock-api'
 
-const SHOTS = '../docs/design/evidence'
+// The committed images in docs/design/evidence only change on purpose: UPDATE_EVIDENCE=1 pnpm test:e2e.
+// A normal run writes them to test-results/ (ignored), so the working tree stays clean.
+const SHOTS = process.env.UPDATE_EVIDENCE === '1' ? '../docs/design/evidence' : 'test-results/evidence'
 
 const PHOTO_POST = {
   url: 'https://www.instagram.com/p/abc/',

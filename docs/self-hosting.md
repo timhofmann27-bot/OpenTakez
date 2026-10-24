@@ -291,7 +291,8 @@ If OpenTakez doesn't appear in the share sheet, make sure the site is served ove
 installed (not just added as a bookmark), then reopen the share sheet; Android sometimes lists
 new targets only after a restart of the sharing app.
 
-A native Android app that downloads on the device is planned; see the [roadmap](roadmap.md).
+There is also a native Android app that downloads on the phone itself or through your server;
+see the [Android guide](android.md).
 
 ## Troubleshooting
 

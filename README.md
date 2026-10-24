@@ -65,7 +65,13 @@ Settings (or remove the file) at any time.
 **Use a secondary account.** Platforms can restrict or ban accounts that automated tools use,
 and anyone with access to the data volume or a backup of it can use the session. Never upload
 the cookies of your main account. Cookies expire; upload a fresh file when downloads ask for a
-login again.
+login again. When the downloader renews the session during a download, the server keeps the
+renewed cookies, so a login often outlasts the file you exported. Requests with a login are
+paced gently, and the link check is reused for five minutes. If a platform shows a warning sign
+(a checkpoint, "suspicious activity", automated behaviour), the server stops using that login:
+Settings shows it as paused until you upload new cookies, delete them, or choose *Use anyway*,
+and downloads that need it fail with the error code `account_flagged`. None of this stops a
+platform from restricting an account.
 
 **Image downloads run as the same user as the app.** gallery-dl is a separate program, but it
 runs as the app's user, so in principle it could read the stored cookies. This is an accepted
@@ -94,7 +100,7 @@ become invalid when the server restarts.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/health` | Version, supported platforms, whether a token is required (no auth) |
+| GET | `/api/health` | Versions (app, yt-dlp, gallery-dl), supported platforms, platforms that take cookies, whether a token is required (no auth) |
 | POST | `/api/resolve` | `{"url"}` → title, thumbnail, duration, item count, download options |
 | POST | `/api/jobs` | `{"url", "option"}` → start a download job |
 | GET | `/api/jobs/{id}` | Job status, progress, and file names |
@@ -107,6 +113,7 @@ become invalid when the server restarts.
 | GET | `/api/cookies` | Which platforms have cookies uploaded (never their content) |
 | PUT | `/api/cookies/{platform}` | Upload a `cookies.txt` as the raw `text/plain` body |
 | DELETE | `/api/cookies/{platform}` | Remove the cookies of a platform |
+| DELETE | `/api/cookies/{platform}/flag` | Use a paused login again (after a warning sign from the platform) |
 
 `url` may be shared text that contains a link. Options: `video-best`, `video-1080`, `video-720`,
 `audio-mp3`, `audio-m4a`, `image-original`.
@@ -147,6 +154,7 @@ Checks:
 cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest
 cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 cd web && pnpm test:e2e   # Playwright, mocked API (first: pnpm exec playwright install chromium)
+cd web && UPDATE_EVIDENCE=1 pnpm test:e2e   # same, and refresh the screenshots in docs/design/evidence
 
 # Real downloads from YouTube and SoundCloud (needs network)
 cd backend && uv run pytest -m slow
@@ -187,3 +195,6 @@ docs/      Self-hosting guide, Android guide, roadmap, design contracts
 
 [GPL-3.0](LICENSE). gallery-dl (GPL-2.0-only) is shipped as a separate program; see the
 [DISCLAIMER](DISCLAIMER.md).
+
+The bundled fonts Geist and Geist Mono are licensed under the
+[SIL Open Font License 1.1](web/public/fonts/OFL.txt).

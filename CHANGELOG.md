@@ -7,6 +7,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Logins (cookies): if a downloader renews the session while it runs, the server keeps the
+  renewed cookies, so a login often lasts longer than the exported file.
+- Logins (cookies): a platform that shows a warning sign (checkpoint, "suspicious activity",
+  automated behaviour) is paused. Downloads that need it fail with the error code
+  `account_flagged` instead of trying again, and Settings offers *Use anyway*
+  (`DELETE /api/cookies/{platform}/flag`).
+- PWA appearance (Settings and a toggle in the header): light, dark, or system theme, an
+  optional pure-black background for OLED screens, and an accent colour (six presets or any
+  colour, adjusted so focus rings and text stay readable).
+- License text of the bundled Geist fonts (SIL Open Font License) next to the font files.
+
+### Changed
+
+- Logins (cookies): requests with a login are paced more gently (one second between requests,
+  fewer retries), and the link check is reused for five minutes, so a warning from the platform
+  is less likely.
+- Logins (cookies): Settings shows the latest expiry of a login's cookies and calls the login
+  expired only after that date, not when the first cookie runs out.
+
+### Fixed
+
+- PWA: the accent colour as text (active tab label, link to Settings) has the 4.5:1 contrast
+  WCAG asks for in the dark theme (it was 3.5:1).
+
 ## [1.1.1] - Unreleased
 
 A visual polish of the Android app. The server image is unchanged apart from the version number.
