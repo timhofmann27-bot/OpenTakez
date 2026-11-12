@@ -354,8 +354,18 @@ class DeviceEngineResolveTest {
     }
 
     @Test
-    fun `unsupported hosts never reach yt-dlp`() = runTest {
-        assertTrue(engineError { engine.resolve("https://example.com/video") } is EngineError.Unsupported)
+    fun `unknown hosts resolve via the web catch-all`() = runTest {
+        respondWith(fixture("youtube_video.json"))
+
+        val info = engine.resolve("https://example.com/clip")
+
+        assertEquals("web", info.platform)
+        assertEquals(MediaKind.VIDEO, info.kind)
+        assertTrue(runner.calls.size == 1)
+    }
+
+    @Test
+    fun `urls with ports are unsupported`() = runTest {
         assertTrue(engineError { engine.resolve("https://youtube.com:8443/watch?v=a") } is EngineError.Unsupported)
         assertTrue(runner.calls.isEmpty())
     }

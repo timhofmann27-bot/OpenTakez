@@ -38,6 +38,43 @@ def test_rejects_other_hosts_schemes_and_ports(url):
     assert not host_matches(url, DOMAINS)
 
 
+ANY = ["*"]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com/video",
+        "https://deep.sub.example.com/video",
+        "https://evilyoutube.com/watch",
+        "http://example.com/video",
+        "https://example.com.evil.com/watch",
+    ],
+)
+def test_wildcard_allows_any_public_host(url):
+    assert host_matches(url, ANY)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://127.0.0.1/video",
+        "http://localhost/video",
+        "https://sub.localhost/video",
+        "https://192.168.1.5/video",
+        "https://10.0.0.1/video",
+        "https://172.16.0.1/video",
+        "https://[::1]/video",
+        "https://169.254.1.1/video",
+        "https://example.com:8443/video",
+        "file:///etc/passwd",
+        "example.com/video",
+    ],
+)
+def test_wildcard_still_rejects_internal_hosts_and_ports(url):
+    assert not host_matches(url, ANY)
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [

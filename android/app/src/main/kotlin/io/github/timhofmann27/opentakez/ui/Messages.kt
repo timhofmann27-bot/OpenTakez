@@ -64,6 +64,7 @@ private val PLATFORM_NAMES = mapOf(
     "instagram" to "Instagram",
     "facebook" to "Facebook",
     "spotify" to "Spotify",
+    "web" to "Web",
 )
 
 fun platformName(platform: String): String = PLATFORM_NAMES[platform.lowercase(Locale.ROOT)] ?: platform

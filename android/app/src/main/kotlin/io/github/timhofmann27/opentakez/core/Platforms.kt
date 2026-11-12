@@ -33,9 +33,10 @@ object Platforms {
 
     fun info(platform: String): Info? = registry.firstOrNull { it.name == platform }
 
-    /** The platform name for [url], or null if the host is not one of the five. */
+    /** The platform for [url]: a registry entry, or the "web" catch-all for any other http(s) host. */
     fun platformOf(url: String): String? =
         registry.firstOrNull { hostMatches(url, it.domains) }?.name
+            ?: "web".takeIf { hostOf(url) != null }
 
     /**
      * True if [url] is http(s) on one of [domains] or their subdomains. Rejects ports and other
@@ -46,17 +47,17 @@ object Platforms {
         return domains.any { host == it || host.endsWith(".$it") }
     }
 
-    /** [url] if it is https on the CDN of [platform], else null. */
+    /** [url] if it is https on the CDN of [platform]; the "web" catch-all allows any https host. */
     fun trustedThumbnail(url: String?, platform: String): String? =
-        trusted(url, info(platform)?.thumbnailHosts ?: emptyList())
+        trusted(url, info(platform)?.thumbnailHosts ?: if (platform == "web") null else emptyList())
 
     /** [url] if it is https on the CDN of any known platform, else null. */
     fun trustedThumbnail(url: String?): String? =
         trusted(url, registry.flatMap { it.thumbnailHosts })
 
-    private fun trusted(url: String?, hosts: List<String>): String? {
+    private fun trusted(url: String?, hosts: List<String>?): String? {
         if (url.isNullOrEmpty() || !url.startsWith("https://")) return null
-        return url.takeIf { hostMatches(it, hosts) }
+        return url.takeIf { hosts == null || hostMatches(it, hosts) }
     }
 
     /** Lower-case host without trailing dot, or null if [url] is not plain http(s) on the default port. */

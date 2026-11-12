@@ -9,6 +9,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Any site: links beyond the built-in platforms (YouTube, TikTok, Instagram, Facebook,
+  SoundCloud, Spotify) are downloaded with yt-dlp's full extractor set, including its generic
+  extractor — on the server and on the device. On the server, internal addresses (localhost,
+  LAN, IP ranges) and ports are still refused, and photo posts and Spotify links still need
+  the server.
 - Spotify links: a link to a Spotify track, album, or playlist downloads **without taking any
   audio from Spotify**. The server reads the public embed-page metadata (no account or API
   key), matches the recording on YouTube Music by title, artists, and duration, and tags the

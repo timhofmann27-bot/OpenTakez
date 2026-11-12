@@ -64,10 +64,17 @@ class PlatformsTest {
     }
 
     @Test
-    fun `unknown hosts have no platform`() {
-        assertNull(Platforms.platformOf("https://example.com/watch"))
+    fun `unknown public hosts fall back to the web catch-all`() {
+        assertEquals("web", Platforms.platformOf("https://example.com/watch"))
+        assertEquals("web", Platforms.platformOf("http://example.com/watch"))
         assertNull(Platforms.platformOf("https://youtube.com:444/watch"))
         assertNull(Platforms.platformOf("javascript:alert(1)"))
+    }
+
+    @Test
+    fun `the web catch-all accepts any https thumbnail`() {
+        assertEquals("https://cdn.example.com/a.jpg", Platforms.trustedThumbnail("https://cdn.example.com/a.jpg", "web"))
+        assertNull(Platforms.trustedThumbnail("http://cdn.example.com/a.jpg", "web"))
     }
 
     @Test

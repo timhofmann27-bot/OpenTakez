@@ -1,8 +1,20 @@
+import ipaddress
 import re
 from collections.abc import Iterable
 from urllib.parse import urlsplit
 
 _URL_RE = re.compile(r"https?://[^\s<>\"']+")
+
+
+def _internal_host(host: str) -> bool:
+    """Loopback, private, or reserved addresses: a catch-all must not probe the network."""
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved
 
 
 def extract_url(text: str) -> str | None:
@@ -17,7 +29,8 @@ def extract_url(text: str) -> str | None:
 def host_matches(url: str, domains: Iterable[str]) -> bool:
     """True if `url` is http(s) on one of `domains` or their subdomains.
 
-    This is the SSRF guard: only URLs on known platform hosts reach yt-dlp.
+    `"*"` matches every public host; internal addresses (loopback, private, reserved) and ports
+    are always refused, so a catch-all can't be pointed at the network behind the server.
     """
     try:
         parts = urlsplit(url)
@@ -27,6 +40,8 @@ def host_matches(url: str, domains: Iterable[str]) -> bool:
     if parts.scheme not in ("http", "https") or not parts.hostname or port is not None:
         return False
     host = parts.hostname.lower().rstrip(".")
+    if "*" in domains:
+        return not _internal_host(host)
     return any(host == domain or host.endswith("." + domain) for domain in domains)
 
 

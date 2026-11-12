@@ -122,5 +122,14 @@ def default_providers(
                 playlist_extractors={"SoundcloudSet"},
                 thumbnail_hosts=["sndcdn.com"],
             ),
+            # Catch-all: "default" is yt-dlp's full extractor set (generic extractor included),
+            # so any other public site downloads too. Restricted hosts stay out via "*".
+            YtDlpProvider(
+                "web",
+                domains=["*"],
+                extractors=["default"],
+                max_filesize=max_filesize,
+                thumbnail_hosts=None,
+            ),
         ]
     )

@@ -5,8 +5,9 @@
 All-in-one, self-hosted media downloader. Paste or share a link and get the video, photo, or
 audio file.
 
-Supported: YouTube, TikTok, Instagram, Facebook, and SoundCloud, including photo posts,
-playlists, and carousels. Spotify is [planned](docs/roadmap.md#planned-spotify).
+Supported: any site that yt-dlp can handle — including YouTube, TikTok, Instagram, Facebook,
+and SoundCloud, with photo posts, playlists, and carousels. Links on other sites go to
+yt-dlp's generic extractor. Spotify is [planned](docs/roadmap.md#planned-spotify).
 
 - **PWA**: install it on your phone, then use *Share → OpenTakez* from any app.
 - **Self-hosted**: one Docker container (`linux/amd64` and `linux/arm64`), powered by
