@@ -125,11 +125,17 @@ export function Home() {
               <p className="text-sm text-muted">{t('home.hint')}</p>
             </div>
             <ul className="flex max-w-full flex-wrap justify-center gap-1">
-              {['youtube', 'tiktok', 'instagram', 'facebook', 'soundcloud', 'web'].map((platform) => (
-                <li key={platform}>
-                  <PlatformChip platform={platform} compact />
-                </li>
-              ))}
+              {['youtube', 'tiktok', 'instagram', 'facebook', 'soundcloud', 'spotify', 'web'].map(
+                (platform) => (
+                  <li key={platform}>
+                    <PlatformChip
+                      platform={platform}
+                      compact
+                      label={platform === 'web' ? t('home.anySite') : undefined}
+                    />
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         )}

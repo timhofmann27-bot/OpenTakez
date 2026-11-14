@@ -16,7 +16,8 @@
     <string name="url_paste">Paste</string>
     <string name="url_clear">Clear</string>
     <string name="url_submit">Check link</string>
-    <string name="home_hint">Paste a link from YouTube, TikTok, Instagram, Facebook, or SoundCloud, or share it to OpenTakez from another app.</string>
+    <string name="home_hint">Paste or share a link — almost any site works.</string>
+    <string name="home_any_site">Any site</string>
     <string name="home_resolving">Checking link …</string>
     <string name="home_headline_first">Your link.</string>
     <string name="home_headline_second">Your download.</string>

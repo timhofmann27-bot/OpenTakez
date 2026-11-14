@@ -3,6 +3,8 @@ package io.github.timhofmann27.opentakez.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,12 +59,15 @@ import androidx.compose.ui.unit.dp
 import io.github.timhofmann27.opentakez.R
 import io.github.timhofmann27.opentakez.core.model.DownloadOption
 import io.github.timhofmann27.opentakez.core.model.Engine
+import io.github.timhofmann27.opentakez.ui.components.ChipLabel
 import io.github.timhofmann27.opentakez.ui.components.ErrorBanner
+import io.github.timhofmann27.opentakez.ui.components.PlatformChip
 import io.github.timhofmann27.opentakez.ui.components.minTouchTarget
 import io.github.timhofmann27.opentakez.ui.failureMessage
 import io.github.timhofmann27.opentakez.ui.ports.DeviceEngineState
 import io.github.timhofmann27.opentakez.ui.toMessage
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -125,12 +130,23 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (val preview = state.preview) {
-                PreviewState.Idle ->
+                PreviewState.Idle -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         stringResource(R.string.home_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    // What works, at a glance: the known platforms, then the catch-all for the rest.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf("youtube", "tiktok", "instagram", "facebook", "soundcloud").forEach {
+                            PlatformChip(it)
+                        }
+                        ChipLabel(stringResource(R.string.home_any_site))
+                    }
+                }
                 PreviewState.Resolving ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)

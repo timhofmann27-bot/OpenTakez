@@ -90,13 +90,19 @@ fun ErrorBanner(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun PlatformChip(platform: String, modifier: Modifier = Modifier) {
+    ChipLabel(platformName(platform), modifier)
+}
+
+/** A pill with a raw label, for texts that aren't a platform name (e.g. "Any site"). */
+@Composable
+fun ChipLabel(label: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Text(
-            text = platformName(platform),
+            text = label,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
