@@ -15,8 +15,9 @@ from typing import Any
 _WEIGHTS = {"title": 0.5, "artist": 0.2, "duration": 0.3}
 # A wrong, barely fitting match is worse than a failure, so scores under this are no match.
 THRESHOLD = 0.75
-# A matching take is at most this many seconds off the Spotify duration.
-DURATION_TOLERANCE = 5.0
+# A matching take is at most this many seconds off the Spotify duration: 5, plus 1 because search
+# results can round the length up by a second.
+DURATION_TOLERANCE = 6.0
 
 _BRACKETS_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 _NONWORD_RE = re.compile(r"[^a-z0-9]+")

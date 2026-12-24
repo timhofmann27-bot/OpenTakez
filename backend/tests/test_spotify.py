@@ -16,7 +16,7 @@ from app.providers.base import (
     Progress,
     ProviderError,
 )
-from app.providers.spotify import _PATH_RE, SpotifyProvider
+from app.providers.spotify import _PATH_RE, SpotifyProvider, search_youtube
 from app.providers.ytdlp import YtDlpProvider
 
 # Real embed pages, entity JSON frozen from the live pages (metadata only, no session data).
@@ -390,3 +390,25 @@ def test_fetch_errors_become_provider_errors():
 
     with pytest.raises(ProviderError, match="couldn't be reached"):
         SpotifyProvider(fetch=failing).resolve(TRACK_URLS[0])
+
+
+def test_search_does_not_fetch_every_hit(monkeypatch):
+    seen = {}
+
+    class FakeYdl:
+        def __init__(self, options):
+            seen.update(options)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def extract_info(self, query, download):
+            return {"entries": [search_entry(), None]}
+
+    monkeypatch.setattr("app.providers.spotify.YoutubeDL", FakeYdl)
+
+    assert search_youtube("a") == [search_entry()]
+    assert seen["extract_flat"] is True

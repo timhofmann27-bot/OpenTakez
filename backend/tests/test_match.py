@@ -71,8 +71,8 @@ def test_artist_score_with_no_artist_is_zero():
 
 def test_duration_score_window_and_unknown():
     assert duration_score(200.0, 200.9) == 1.0
-    assert duration_score(200.0, 205.0) == 1.0
-    assert duration_score(200.0, 205.1) == 0.0
+    assert duration_score(200.0, 206.0) == 1.0
+    assert duration_score(200.0, 206.1) == 0.0
     assert duration_score(None, 200.0) == 0.0
     assert duration_score(200.0, None) == 0.0
 

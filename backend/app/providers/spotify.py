@@ -82,6 +82,8 @@ def search_youtube(query: str, wanted: int = _SEARCH_RESULTS) -> list[dict[str, 
         "no_warnings": True,
         "noprogress": True,
         "allowed_extractors": ["youtube(:.*)?"],
+        # Without this every hit is fetched in full, and one blocked video fails the search.
+        "extract_flat": True,
         "socket_timeout": 20,
         "retries": 3,
         "extractor_retries": 2,
