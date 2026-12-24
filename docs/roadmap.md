@@ -22,6 +22,21 @@ See the [changelog](../CHANGELOG.md) for details.
 An [F-Droid](https://f-droid.org) listing, once the app has settled. It needs a reproducible
 build setup and a review of the bundled binaries (yt-dlp, Python, ffmpeg).
 
+## Later: paid hosting
+
+A paid offer for a private instance only. The app stays free. No public instance, no paid
+platform download. See [hosting-offer.md](hosting-offer.md).
+
+- Setup: 29 € once.
+- Hosting: 5 € per month.
+- Not sold: paid downloads from YouTube, TikTok, Instagram, Facebook, or SoundCloud.
+
+## Later: Termux gateway
+
+An optional loopback server for people who already run Termux. See [termux.md](termux.md).
+The Android app does not connect to it (https only). One arm64 phone completed an Instagram
+video download in the browser; CI does not run this path.
+
 ## Spotify: why embed metadata, not the API
 
 Spotify links download **without taking any audio from Spotify**: the metadata comes from

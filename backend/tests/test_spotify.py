@@ -232,9 +232,7 @@ def fake_youtube(files=()) -> tuple[YtDlpProvider, object]:
 
 def test_download_track(tmp_path):
     youtube, _ = fake_youtube(files=("song.mp3",))
-    provider = make_provider(
-        embed_html(track_entity()), search=perfect_search, youtube=youtube
-    )
+    provider = make_provider(embed_html(track_entity()), search=perfect_search, youtube=youtube)
     progress: list[Progress] = []
 
     files = provider.download(TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, progress.append)
@@ -246,9 +244,7 @@ def test_download_track(tmp_path):
 
 def test_download_track_writes_spotify_tags(tmp_path):
     youtube, _ = fake_youtube(files=("song.mp3",))
-    provider = make_provider(
-        embed_html(track_entity()), search=perfect_search, youtube=youtube
-    )
+    provider = make_provider(embed_html(track_entity()), search=perfect_search, youtube=youtube)
 
     provider.download(TRACK_URLS[0], DownloadOption.AUDIO_MP3, tmp_path, lambda p: None)
 
@@ -320,9 +316,7 @@ def test_download_album_carries_album_and_number_tags(tmp_path):
 
 def test_download_cancelled(tmp_path):
     youtube, _ = fake_youtube(files=("song.mp3",))
-    provider = make_provider(
-        embed_html(track_entity()), search=perfect_search, youtube=youtube
-    )
+    provider = make_provider(embed_html(track_entity()), search=perfect_search, youtube=youtube)
     cancel = threading.Event()
     cancel.set()
 
@@ -396,4 +390,3 @@ def test_fetch_errors_become_provider_errors():
 
     with pytest.raises(ProviderError, match="couldn't be reached"):
         SpotifyProvider(fetch=failing).resolve(TRACK_URLS[0])
-

@@ -317,7 +317,8 @@ class SpotifyProvider:
         if not video:
             raise ProviderError(_NO_MATCH)
         self._matched = {
-            key: value for key, value in self._matched.items()
+            key: value
+            for key, value in self._matched.items()
             if now - value[0] < _MATCHED_TTL_SECONDS
         }
         if len(self._matched) >= _MATCHED_CACHE_MAX:
@@ -338,9 +339,7 @@ def _track(entity: dict[str, Any]) -> tuple[str, list[str], float | None]:
     title = entity.get("title") or entity.get("name") or ""
     artists = [
         name
-        for name in (
-            (artist or {}).get("name") for artist in entity.get("artists") or ()
-        )
+        for name in ((artist or {}).get("name") for artist in entity.get("artists") or ())
         if name
     ] or [name for name in (entity.get("subtitle") or "").split(", ") if name]
     duration_ms = entity.get("duration")
