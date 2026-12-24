@@ -149,7 +149,7 @@ def test_rejects_other_links(url):
 
 
 def test_resolve_track():
-    provider = make_provider(embed_html(track_entity()))
+    provider = make_provider(embed_html(track_entity()), search=perfect_search)
 
     info = provider.resolve(TRACK_URLS[0])
 

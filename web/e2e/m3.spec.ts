@@ -129,7 +129,7 @@ test.describe('cookies in Settings', () => {
   test('uploads, replaces and deletes a login', async ({ page }) => {
     const mock = await mockApi(page, { cookieDropped: 3 })
     await page.goto('/settings')
-    await expect(page.getByText('No login')).toHaveCount(3)
+    await expect(page.getByText('No login')).toHaveCount(4)
 
     await page.getByTestId('cookie-file-instagram').setInputFiles({
       name: 'cookies.txt',
@@ -148,7 +148,7 @@ test.describe('cookies in Settings', () => {
       void dialog.accept()
     })
     await page.getByRole('button', { name: 'Delete: Instagram' }).click()
-    await expect(page.getByText('No login')).toHaveCount(3)
+    await expect(page.getByText('No login')).toHaveCount(4)
   })
 
   test('shows the server error for an invalid file', async ({ page }) => {
