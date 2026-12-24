@@ -22,6 +22,7 @@ COOKIE_PLATFORMS: dict[str, list[str]] = {
     "instagram": ["instagram.com"],
     "tiktok": ["tiktok.com"],
     "facebook": ["facebook.com", "fb.com", "fb.watch"],
+    "x": ["x.com", "twitter.com"],
 }
 
 
@@ -35,7 +36,11 @@ class CookieStatus(BaseModel):
     uploaded_at: datetime | None = None
     cookie_count: int = 0
     earliest_expiry: datetime | None = None
+    # The login cookies usually outlive short-lived helper cookies; the earliest alone misleads.
+    latest_expiry: datetime | None = None
     expired: bool = False
+    # The platform flagged the account; the cookies are paused until replaced or released.
+    flagged: bool = False
     domains: list[str] = []
 
 
@@ -172,8 +177,23 @@ class CookieStore:
             raise KeyError(platform)
         return self._dir / f"{platform}.txt"
 
+    def _flag_file(self, platform: str) -> Path:
+        return self._file(platform).with_suffix(".flagged")
+
+    def is_flagged(self, platform: str) -> bool:
+        return self._flag_file(platform).exists()
+
+    def flag(self, platform: str) -> None:
+        """Pause this platform's cookies after it flagged the account. Cookies stay stored."""
+        if self._file(platform).is_file():
+            _write_private(self._flag_file(platform), "")
+
+    def unflag(self, platform: str) -> None:
+        self._flag_file(platform).unlink(missing_ok=True)
+
     def has(self, platform: str) -> bool:
-        return self._file(platform).is_file()
+        """Cookies that can be used right now: stored and not paused."""
+        return self._file(platform).is_file() and not self.is_flagged(platform)
 
     def _read(self, platform: str) -> list[_Cookie]:
         file = self._file(platform)
@@ -192,6 +212,7 @@ class CookieStore:
             return CookieStatus(platform=platform, present=False)
         expiries = [c.expiry for c in cookies if c.expiry]
         earliest = min(expiries) if expiries else None
+        latest = max(expiries) if expiries else None
         now = datetime.now(UTC).timestamp()
         return CookieStatus(
             platform=platform,
@@ -199,7 +220,9 @@ class CookieStore:
             uploaded_at=datetime.fromtimestamp(mtime, UTC),
             cookie_count=len(cookies),
             earliest_expiry=datetime.fromtimestamp(earliest, UTC) if earliest else None,
-            expired=bool(expiries) and max(expiries) < now,
+            latest_expiry=datetime.fromtimestamp(latest, UTC) if latest else None,
+            expired=latest is not None and latest < now,
+            flagged=self.is_flagged(platform),
             domains=sorted({c.domain for c in cookies}),
         )
 
@@ -209,20 +232,23 @@ class CookieStore:
         cookies, dropped = _parse(platform, text, self._max_bytes)
         content = "# Netscape HTTP Cookie File\n" + "".join(c.serialize() + "\n" for c in cookies)
         _write_private(file, content)
+        self.unflag(platform)  # new cookies are a new chance
         return CookieUpload(**self.status(platform).model_dump(), dropped_count=dropped)
 
     def delete(self, platform: str) -> None:
         self._file(platform).unlink(missing_ok=True)
+        self.unflag(platform)
 
     @contextmanager
     def lease(self, platform: str) -> Iterator[Path | None]:
         """A private copy of the platform's cookies for one yt-dlp/gallery-dl run, or None.
 
-        yt-dlp writes cookies back on exit; it must only ever touch this copy. The copy is
-        deleted when the block ends.
+        yt-dlp writes cookies back on exit; it must only ever touch this copy. When the block
+        ends, cookies the platform rotated during the run are stored (see `_adopt`) and the copy
+        is deleted.
         """
         file = self._file(platform)
-        if not file.is_file():
+        if not file.is_file() or self.is_flagged(platform):
             yield None
             return
         run_dir = self._run / uuid.uuid4().hex
@@ -230,10 +256,32 @@ class CookieStore:
         try:
             copy = run_dir / "cookies.txt"
             try:
-                _write_private(copy, file.read_text(encoding="utf-8"))
+                original = file.read_text(encoding="utf-8")
+                _write_private(copy, original)
             except FileNotFoundError:  # deleted between the check and the copy
                 yield None
                 return
-            yield copy
+            try:
+                yield copy
+            finally:
+                self._adopt(platform, original, copy)
         finally:
             shutil.rmtree(run_dir, ignore_errors=True)
+
+    def _adopt(self, platform: str, leased: str, copy: Path) -> None:
+        """Keep the cookies the platform refreshed during a run, so a session outlives its upload.
+
+        Skipped when the copy is unusable, unchanged, or the stored file was replaced or deleted
+        meanwhile: an upload or delete by the user always wins over a finishing run.
+        """
+        file = self._file(platform)
+        try:
+            cookies, _ = _parse(platform, copy.read_bytes(), self._max_bytes)
+            content = "# Netscape HTTP Cookie File\n" + "".join(
+                c.serialize() + "\n" for c in cookies
+            )
+            if content == leased or file.read_text(encoding="utf-8") != leased:
+                return
+            _write_private(file, content)
+        except (CookieError, OSError, UnicodeDecodeError):
+            return

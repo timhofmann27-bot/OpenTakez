@@ -4,6 +4,7 @@ import json
 import subprocess
 
 import pytest
+from mutagen.id3 import ID3
 
 from app.providers import default_providers
 from app.providers.base import DownloadOption, MediaKind, ProviderError
@@ -12,6 +13,8 @@ pytestmark = pytest.mark.slow
 
 # "Me at the zoo", the first YouTube video (19 s); unlikely to disappear.
 YOUTUBE_URL = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+SPOTIFY_TRACK = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
+SPOTIFY_ALBUM = "https://open.spotify.com/album/0ETFjACtuP2ADo6LFhL6HN"
 
 
 def streams(path) -> set[tuple[str, str]]:
@@ -29,6 +32,37 @@ def test_youtube_resolve():
 
     assert info.kind == MediaKind.VIDEO
     assert info.title == "Me at the zoo"
+
+
+def test_spotify_track_metadata():
+    info = default_providers().for_url(SPOTIFY_TRACK).resolve(SPOTIFY_TRACK)
+
+    assert info.kind == MediaKind.AUDIO
+    assert info.title == "Never Gonna Give You Up"
+    assert info.uploader == "Rick Astley"
+    assert info.duration == pytest.approx(213.573, abs=5)
+    assert info.thumbnail and "spotifycdn.com" in info.thumbnail
+    assert info.url.startswith("https://www.youtube.com/watch?v=")
+
+
+def test_spotify_track_download(tmp_path):
+    provider = default_providers().for_url(SPOTIFY_TRACK)
+    progress = []
+
+    [file] = provider.download(SPOTIFY_TRACK, DownloadOption.AUDIO_MP3, tmp_path, progress.append)
+
+    assert file.name == "Never Gonna Give You Up.mp3"
+    tags = ID3(file)
+    assert tags["TIT2"].text[0] == "Never Gonna Give You Up"
+    assert tags["TPE1"].text[0] == "Rick Astley"
+    assert tags.getall("APIC")  # The Spotify cover is embedded.
+
+
+def test_spotify_album_metadata():
+    info = default_providers().for_url(SPOTIFY_ALBUM).resolve(SPOTIFY_ALBUM)
+
+    assert info.uploader == "The Beatles"
+    assert info.total_items == 17 and info.item_count == 17
 
 
 def test_youtube_video_720(tmp_path):
@@ -127,3 +161,26 @@ def test_soundcloud_profile_is_rejected_but_set_resolves():
         provider.resolve("https://soundcloud.com/garyvee")
     set_url = "https://soundcloud.com/the-concept-band/sets/the-royal-concept-ep"
     assert provider.resolve(set_url).kind == MediaKind.AUDIO
+
+
+def test_x_video_download(tmp_path):
+    url = "https://x.com/captainamerica/status/719944021058060289"
+    provider = default_providers().for_url(url)
+
+    info = provider.resolve(url)
+    [file] = provider.download(url, DownloadOption.VIDEO_BEST, tmp_path, lambda _: None)
+
+    assert (info.platform, info.kind) == ("x", MediaKind.VIDEO)
+    assert "video" in {kind for kind, _ in streams(file)}
+
+
+def test_x_photo_download(tmp_path):
+    url = "https://x.com/perrypumas/status/894001459754180609"
+    provider = default_providers().for_url(url)
+
+    info = provider.resolve(url)
+    files = provider.download(url, DownloadOption.IMAGE_ORIGINAL, tmp_path, lambda _: None)
+
+    assert (info.platform, info.kind, info.item_count) == ("x", MediaKind.IMAGE, 4)
+    assert info.uploader == "perrypumas"
+    assert [f.name for f in files] == [f"00{n}_894001459754180609.jpg" for n in range(1, 5)]

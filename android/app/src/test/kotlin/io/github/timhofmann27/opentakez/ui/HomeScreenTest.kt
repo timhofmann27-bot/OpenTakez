@@ -95,7 +95,8 @@ class HomeScreenTest {
         rule.onNodeWithText("Link").assertExists()
         rule.onNode(hasText("Paste") and hasClickAction()).performClick()
         rule.onNodeWithText("Check link").assertDoesNotExist()
-        rule.onNodeWithText("Paste a link from YouTube, TikTok, Instagram, Facebook, or SoundCloud", substring = true).assertExists()
+        rule.onNodeWithText("Paste or share a link — almost any site works", substring = true).assertExists()
+        rule.onNodeWithText("Any site", substring = true).assertExists()
         assertEquals(1, pastes)
     }
 

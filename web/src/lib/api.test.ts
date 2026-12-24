@@ -130,6 +130,20 @@ describe('api', () => {
     expect(init.headers.get('Authorization')).toBe('Bearer s3cret')
   })
 
+  it('deleteJob returns nothing for a deleted job and the job for a cancelled one', async () => {
+    respond(204)
+    await expect(api.deleteJob('j1')).resolves.toBeUndefined()
+
+    const cancelling = { id: 'j1', status: 'running', error_code: null }
+    respond(202, cancelling)
+    await expect(api.deleteJob('j1')).resolves.toEqual(cancelling)
+
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init.method])).toEqual([
+      ['/api/jobs/j1', 'DELETE'],
+      ['/api/jobs/j1', 'DELETE'],
+    ])
+  })
+
   it('maps 429 to rateLimited with Retry-After seconds and no token prompt', async () => {
     const handler = vi.fn()
     setUnauthorizedHandler(handler)

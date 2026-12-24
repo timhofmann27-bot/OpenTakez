@@ -229,7 +229,7 @@ class HomeViewModel(
         }
     }
 
-    /** Photo links go to the server when there is one; otherwise the user's default applies. */
+    /** Server-only links (photos, Spotify) go to the server when there is one; otherwise the user's default applies. */
     private suspend fun chooseEngine(link: String): Engine {
         val serverConfigured = settings.serverUrl.combine(settings.tokenSet) { url, tokenSet ->
             url.isNotEmpty() && tokenSet

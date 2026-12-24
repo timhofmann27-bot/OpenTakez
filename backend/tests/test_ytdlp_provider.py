@@ -1,3 +1,4 @@
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from app.providers.base import (
     AUDIO_OPTIONS,
     IMAGE_OPTIONS,
     VIDEO_OPTIONS,
+    Cancelled,
     DownloadOption,
     MediaKind,
     ProviderError,
@@ -249,8 +251,55 @@ def test_cookiefile_is_the_lease_and_lease_covers_the_run(tmp_path):
     provider.download("https://youtube.com/x", DownloadOption.VIDEO_BEST, tmp_path, lambda p: None)
 
     assert ydl.options["cookiefile"] == str(tmp_path / "leased.txt")
-    assert seen == [True, True, True]  # resolve, the playlist check, the download
+    # resolve and the download; the playlist check reuses resolve's lookup
+    assert seen == [True, True]
     assert cookies.active is False
+
+
+def test_logged_in_requests_are_slower_and_not_repeated(tmp_path):
+    ydl = FakeYoutubeDL(info=VIDEO_INFO)
+    provider = make_provider(ydl, cookies=FakeCookies(tmp_path / "leased.txt"))
+
+    provider.resolve("https://youtube.com/x")
+
+    assert ydl.options["sleep_interval_requests"] == 1
+    assert ydl.options["retries"] == 1
+    assert ydl.options["extractor_retries"] == 0
+
+
+def test_flat_lookup_is_reused_only_with_cookies(tmp_path):
+    lookups = []
+
+    class CountingYdl(FakeYoutubeDL):
+        def extract_info(self, url, download):
+            lookups.append(url)
+            return super().extract_info(url, download)
+
+    for cookies, expected in ((FakeCookies(tmp_path / "c.txt"), 1), (None, 2)):
+        lookups.clear()
+        provider = make_provider(CountingYdl(info=VIDEO_INFO), cookies=cookies)
+        provider.resolve("https://youtube.com/x")
+        provider.resolve("https://youtube.com/x")
+        assert len(lookups) == expected
+
+
+def test_flat_lookup_cache_expires(tmp_path, monkeypatch):
+    lookups = []
+
+    class CountingYdl(FakeYoutubeDL):
+        def extract_info(self, url, download):
+            lookups.append(url)
+            return super().extract_info(url, download)
+
+    clock = [1000.0]
+    monkeypatch.setattr("app.providers.ytdlp.time.monotonic", lambda: clock[0])
+    provider = make_provider(CountingYdl(info=VIDEO_INFO), cookies=FakeCookies(tmp_path / "c.txt"))
+
+    provider.resolve("https://youtube.com/x")
+    clock[0] += 301
+    provider.resolve("https://youtube.com/x")
+
+    assert len(lookups) == 2
 
 
 def test_no_cookiefile_without_cookies_or_lease():
@@ -294,6 +343,57 @@ def test_login_type_errors_map_to_login_required(message):
 
     assert caught.value.code == "login_required"
     assert message in str(caught.value)
+
+
+class RecordingCookies(FakeCookies):
+    def __init__(self, usable=True):
+        super().__init__(None)
+        self.usable, self.flagged = usable, []
+
+    def has(self, platform):
+        return self.usable
+
+    def flag(self, platform):
+        self.flagged.append(platform)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "[Instagram] abc: checkpoint required",
+        "[Instagram] abc: We've detected suspicious activity on your account",
+        "[Instagram] abc: challenge_required",
+    ],
+)
+def test_account_warnings_pause_the_cookies(message):
+    cookies = RecordingCookies()
+    provider = YtDlpProvider(
+        "instagram", ["instagram.com"], ["Instagram"], FakeYoutubeDL(error=message), cookies=cookies
+    )
+
+    with pytest.raises(ProviderError) as caught:
+        provider.resolve("https://www.instagram.com/p/abc/")
+
+    assert caught.value.code == "account_flagged"
+    assert cookies.flagged == ["instagram"]
+    assert message not in str(caught.value)
+
+
+def test_account_warning_without_usable_cookies_is_not_flagged():
+    cookies = RecordingCookies(usable=False)
+    provider = YtDlpProvider(
+        "instagram",
+        ["instagram.com"],
+        ["Instagram"],
+        FakeYoutubeDL(error="checkpoint required"),
+        cookies=cookies,
+    )
+
+    with pytest.raises(ProviderError) as caught:
+        provider.resolve("https://www.instagram.com/p/abc/")
+
+    assert caught.value.code != "account_flagged"
+    assert cookies.flagged == []
 
 
 def test_other_errors_and_other_platforms_have_no_code():
@@ -410,6 +510,64 @@ def test_abort_is_reported_even_if_yt_dlp_raises_afterwards(tmp_path, monkeypatc
 
     with pytest.raises(ProviderError, match="size limit"):
         download_with(Noisy(), tmp_path)
+
+
+def download_cancelled(ydl, tmp_path, cancel):
+    return make_provider(ydl).download(
+        "https://youtube.com/x", DownloadOption.VIDEO_BEST, tmp_path, lambda p: None, cancel
+    )
+
+
+@pytest.mark.parametrize(
+    "trigger",
+    [
+        lambda o: o["progress_hooks"][0](
+            {"status": "downloading", "filename": "a", "downloaded_bytes": 1}
+        ),
+        lambda o: o["progress_hooks"][0]({"status": "finished", "filename": "a"}),
+        lambda o: o["postprocessor_hooks"][0]({"status": "started"}),
+        lambda o: o["match_filter"]({"id": "1"}, incomplete=False),
+    ],
+    ids=["progress", "finished", "postprocessor", "match filter"],
+)
+def test_cancel_stops_yt_dlp_from_every_hook(tmp_path, trigger):
+    cancel = threading.Event()
+
+    class Cancelling(WrappedYoutubeDL):
+        def run(self):
+            (Path(self.options["paths"]["home"]) / "a.mp4").write_bytes(b"x")
+            cancel.set()
+            trigger(self.options)
+            raise AssertionError("yt-dlp kept going after the cancel")
+
+    with pytest.raises(Cancelled):
+        download_cancelled(Cancelling(), tmp_path, cancel)
+
+
+def test_cancel_is_noticed_after_the_lookup_before_downloading(tmp_path):
+    cancel = threading.Event()
+
+    class Lookup(FakeYoutubeDL):
+        def extract_info(self, url, download):
+            cancel.set()
+            return super().extract_info(url, download)
+
+        def download(self, urls):
+            raise AssertionError("downloaded although the job was cancelled")
+
+    with pytest.raises(Cancelled):
+        download_cancelled(Lookup(), tmp_path, cancel)
+
+
+def test_a_cancel_flag_that_is_never_set_changes_nothing(tmp_path):
+    class Plain(WrappedYoutubeDL):
+        def run(self):
+            assert self.options["match_filter"]({"id": "1"}, incomplete=True) is None
+            (Path(self.options["paths"]["home"]) / "a.mp4").write_bytes(b"x")
+
+    [file] = download_cancelled(Plain(), tmp_path, threading.Event())
+
+    assert file.name == "a.mp4"
 
 
 def test_image_option_is_not_a_yt_dlp_option(tmp_path):

@@ -23,7 +23,7 @@ def ck(tmp_path, monkeypatch):
 def test_list_put_delete(ck):
     r = ck.get("/api/cookies")
     assert r.status_code == 200
-    assert {s["platform"] for s in r.json()} == {"instagram", "tiktok", "facebook"}
+    assert {s["platform"] for s in r.json()} == {"instagram", "tiktok", "facebook", "x"}
     assert not any(s["present"] for s in r.json())
 
     r = ck.put("/api/cookies/instagram", content=GOOD, headers=HDR)
@@ -35,6 +35,18 @@ def test_list_put_delete(ck):
     assert ck.delete("/api/cookies/instagram").status_code == 204
     assert ck.delete("/api/cookies/instagram").status_code == 204
     assert not any(s["present"] for s in ck.get("/api/cookies").json())
+
+
+def test_flagged_status_and_release(ck, tmp_path):
+    ck.put("/api/cookies/instagram", content=GOOD, headers=HDR)
+    ck.app.state.cookies.flag("instagram")
+    status = {s["platform"]: s for s in ck.get("/api/cookies").json()}["instagram"]
+    assert status["present"] and status["flagged"]
+
+    assert ck.delete("/api/cookies/instagram/flag").status_code == 204
+    status = {s["platform"]: s for s in ck.get("/api/cookies").json()}["instagram"]
+    assert not status["flagged"]
+    assert ck.delete("/api/cookies/myspace/flag").status_code == 404
 
 
 def test_unknown_platform_404(ck):
@@ -87,7 +99,7 @@ def test_no_value_leaks(ck, caplog):
 
 def test_health_lists_cookie_platforms_and_gallery_dl(ck):
     body = ck.get("/api/health").json()
-    assert set(body["cookie_platforms"]) == {"instagram", "tiktok", "facebook"}
+    assert set(body["cookie_platforms"]) == {"instagram", "tiktok", "facebook", "x"}
     assert "gallery_dl" in body  # version string, or null when not installed
     assert body["gallery_dl"] is None or isinstance(body["gallery_dl"], str)
 

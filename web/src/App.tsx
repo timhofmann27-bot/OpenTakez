@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Nav } from './components/Nav'
+import { ThemeToggle } from './components/ThemeToggle'
 import { TokenDialog } from './components/TokenDialog'
 import { type MessageKey, useT } from './i18n'
 import { api, setUnauthorizedHandler } from './lib/api'
@@ -61,13 +62,16 @@ export default function App() {
 
   return (
     <div className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
-<header className="mx-auto flex max-w-[40rem] items-center gap-2.5 px-4 pt-4 pb-3 sm:pt-6">
+<header className="mx-auto flex max-w-[40rem] flex-wrap items-center gap-x-2.5 gap-y-1 px-4 pt-4 pb-3 sm:pt-6">
         <img src="/mark.svg" alt="" className="size-8" />
         <h1 ref={heading} tabIndex={-1} className="text-lg font-semibold tracking-tight focus:outline-none">
           {title}
         </h1>
-        <div className="ml-auto hidden sm:block">
-          <Nav />
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
+          <div className="hidden sm:block">
+            <Nav />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-[40rem] px-4">{page ? <page.view /> : <Home />}</main>

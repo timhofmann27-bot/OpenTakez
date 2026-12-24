@@ -253,9 +253,9 @@ class DeviceEngineDownloadTest {
     }
 
     @Test
-    fun `photo and unsupported links never reach yt-dlp`() = runTest {
+    fun `photo links need a server and ports never reach yt-dlp`() = runTest {
         assertTrue(engineError { run(url = "https://www.instagram.com/p/abc/") } is EngineError.NeedsServer)
-        assertTrue(engineError { run(url = "https://example.com/x") } is EngineError.Unsupported)
+        assertTrue(engineError { run(url = "https://example.com:8443/x") } is EngineError.Unsupported)
         assertTrue(runner.calls.isEmpty())
     }
 

@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 
-/* Design tokens, see docs/design/pwa-contract.md. Light by system preference, dark otherwise. */
+/*
+ * Design tokens, see docs/design/pwa-contract.md. Dark is the base; the app sets data-theme (from
+ * the setting or the system preference, see lib/theme.ts and public/theme-init.js). A custom accent
+ * is set inline as --accent/--accent-fg and wins over the values here.
+ */
 :root {
   color-scheme: dark;
   --bg: #09090d;
@@ -14,6 +18,8 @@
   /* White text on accent ≥ 4.5:1, accent as focus ring ≥ 3:1 on bg/surface. */
   --accent: #7c3aed;
   --accent-fg: #ffffff;
+  /* The accent as text colour (links, active tab label): ≥ 4.5:1 on bg, surfaces and the error card. */
+  --accent-text: #9d6bf2;
   --danger: #f87171;
   --success: #4ade80;
 
@@ -21,23 +27,30 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 18px 36px -22px rgb(0 0 0 / 0.75);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg: #f5f5f8;
-    --surface: #ffffff;
-    --surface-2: #ececf1;
-    --line: #e2e2e9;
-    --field-line: #80808c;
-    --fg: #18181b;
-    --muted: #5d5d69;
-    --accent: #6d28d9;
-    --accent-fg: #ffffff;
-    --danger: #b91c1c;
-    --success: #15803d;
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f5f8;
+  --surface: #ffffff;
+  --surface-2: #ececf1;
+  --line: #e2e2e9;
+  --field-line: #80808c;
+  --fg: #18181b;
+  --muted: #5d5d69;
+  --accent: #6d28d9;
+  --accent-fg: #ffffff;
+  --accent-text: #6d28d9;
+  --danger: #b91c1c;
+  --success: #15803d;
 
-    --shadow: 0 1px 2px rgb(24 24 27 / 0.04), 0 14px 30px -20px rgb(24 24 27 / 0.22);
-  }
+  --shadow: 0 1px 2px rgb(24 24 27 / 0.04), 0 14px 30px -20px rgb(24 24 27 / 0.22);
+}
+
+/* Pure black for OLED screens, dark theme only (lib/theme.ts sets data-oled). */
+:root[data-oled='true'] {
+  --bg: #000000;
+  --surface: #0c0c10;
+  --surface-2: #17171d;
+  --line: #24242c;
 }
 
 @theme inline {
@@ -50,6 +63,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
   --color-success: var(--success);
 

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # gallery-dl runs as a separate program (GPL-2.0-only, not imported).
     gallery_dl_bin: str = "gallery-dl"
     gallery_dl_timeout: int = 300
+    # Embed page fetches for Spotify metadata.
+    spotify_embed_timeout: int = 15
     cors_origins: list[str] = ["http://localhost:5173"]
     # Accepted Host headers (DNS rebinding protection). "*" allows any; set your public hostname.
     allowed_hosts: list[str] = ["*"]

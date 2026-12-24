@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { translate } from '../i18n'
 import { ApiError } from './api'
-import { errorMessage, guessPlatform } from './errors'
+import { errorMessage, guessPlatform, isLoginRequired } from './errors'
 
 const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) =>
   translate('en', key, vars)
@@ -27,6 +27,13 @@ describe('errorMessage', () => {
     )
   })
 
+  it('maps account_flagged to a hint that says the cookies are paused', () => {
+    const error = new ApiError(422, 'Instagram flagged this login.', 'account_flagged')
+    expect(errorMessage(error, t, 'instagram')).toContain('Instagram flagged this login. The cookies are paused')
+    expect(errorMessage(error, t)).toContain('The platform flagged this login.')
+    expect(isLoginRequired(error)).toBe(true)
+  })
+
   it('drops the platform from the login hint when it is unknown', () => {
     const error = new ApiError(422, 'Login required', 'login_required')
     expect(errorMessage(error, t)).toBe('This needs a login. Upload cookies in Settings.')
@@ -41,6 +48,8 @@ describe('errorMessage', () => {
     expect(guessPlatform('look https://www.instagram.com/p/abc/')).toBe('instagram')
     expect(guessPlatform('https://vm.tiktok.com/xyz')).toBe('tiktok')
     expect(guessPlatform('https://fb.watch/abc')).toBe('facebook')
+    expect(guessPlatform('https://x.com/u/status/1')).toBe('x')
+    expect(guessPlatform('https://netflix.com/watch')).toBe('')
     expect(guessPlatform('https://notinstagram.com/x')).toBe('')
     expect(guessPlatform('no link')).toBe('')
   })

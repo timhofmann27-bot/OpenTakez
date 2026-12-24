@@ -53,7 +53,7 @@ class MessagesTest {
         assertEquals("No link found in that text.", EngineError.NoLink().toMessage(c))
         assertEquals("This site isn’t supported yet.", EngineError.Unsupported().toMessage(c))
         assertEquals("The server is busy. Try again in a moment.", EngineError.Busy().toMessage(c))
-        assertEquals("Photos and carousels need your own server. Add it in Settings.", EngineError.NeedsServer().toMessage(c))
+        assertEquals("Photos, carousels, and Spotify links need your own server. Add it in Settings.", EngineError.NeedsServer().toMessage(c))
         assertEquals(
             "YouTube blocked this request. Update yt-dlp in Settings, or try again later.",
             EngineError.YoutubeBlocked().toMessage(c),
@@ -69,7 +69,7 @@ class MessagesTest {
         assertEquals("Der Server ist ausgelastet. Versuch es gleich noch einmal.", EngineError.Busy().toMessage(c))
         assertEquals("Nicht genug freier Speicherplatz auf diesem Gerät.", EngineError.StorageFull().toMessage(c))
         assertEquals(
-            "Fotos und Karussells brauchen deinen eigenen Server. Richte ihn in den Einstellungen ein.",
+            "Fotos, Karussells und Spotify-Links brauchen deinen eigenen Server. Richte ihn in den Einstellungen ein.",
             EngineError.NeedsServer().toMessage(c),
         )
     }

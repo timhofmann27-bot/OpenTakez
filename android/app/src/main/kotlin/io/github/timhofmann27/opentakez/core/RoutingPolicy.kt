@@ -10,11 +10,12 @@ object RoutingPolicy {
     private val instagramPost = Regex("""^/(?:[^/]+/)?p/[^/]+/?$""")
 
     /**
-     * Photos need gallery-dl, which only the user's server has. Without a server this still says
-     * DEVICE: the device engine then reports `EngineError.NeedsServer` when resolving.
+     * Photos need gallery-dl and Spotify links need the matching engine, both only available on
+     * the user's server. Without a server this still says DEVICE: the device engine then reports
+     * `EngineError.NeedsServer` when resolving.
      */
     fun defaultEngine(url: String, serverConfigured: Boolean): Engine =
-        if (serverConfigured && isPhotoLink(url)) Engine.SERVER else Engine.DEVICE
+        if (serverConfigured && needsServer(url)) Engine.SERVER else Engine.DEVICE
 
     fun isPhotoLink(url: String): Boolean {
         val path = pathOf(url) ?: return false
@@ -24,6 +25,11 @@ object RoutingPolicy {
             else -> false
         }
     }
+
+    /** True for links only the server can handle: photo posts and Spotify. */
+    fun needsServer(url: String): Boolean = isPhotoLink(url) || isSpotifyLink(url)
+
+    fun isSpotifyLink(url: String): Boolean = Platforms.platformOf(url) == "spotify"
 
     private fun pathOf(url: String): String? = try {
         URI(url).rawPath

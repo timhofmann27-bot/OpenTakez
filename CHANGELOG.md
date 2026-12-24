@@ -7,6 +7,63 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Any site: links beyond the built-in platforms (YouTube, TikTok, Instagram, Facebook,
+  SoundCloud, Spotify) are downloaded with yt-dlp's full extractor set, including its generic
+  extractor — on the server and on the device. On the server, internal addresses (localhost,
+  LAN, IP ranges) and ports are still refused, and photo posts and Spotify links still need
+  the server.
+- X (Twitter): videos and photo posts from public posts. Photo posts need the server.
+  Protected and age-restricted posts work with a login (Settings → Logins).
+- Spotify links: a link to a Spotify track, album, or playlist downloads **without taking any
+  audio from Spotify**. The server reads the public embed-page metadata (no account or API
+  key), matches the recording on YouTube Music by title, artists, and duration, and tags the
+  file with the Spotify metadata and cover. Collections download entry by entry with a
+  `skipped` count for entries that find no recording, and every file is renamed after its
+  entry (`01 | Firestarter.mp3`). The Android app sends Spotify links to your own server,
+  because matching only runs there; the PWA and server mode work directly.
+- Cancel a download: `DELETE /api/jobs/{id}` on a queued or running job now answers `202`
+  instead of `409`. The job stops, its files are deleted, and it ends as an error with the code
+  `cancelled`. A step that runs ffmpeg finishes first. Stopping the server also stops the
+  downloads that are running. The PWA shows a Cancel button on queued and running downloads
+  and removes the row once the server confirms.
+- Logins (cookies): if a downloader renews the session while it runs, the server keeps the
+  renewed cookies, so a login often lasts longer than the exported file.
+- Logins (cookies): a platform that shows a warning sign (checkpoint, "suspicious activity",
+  automated behaviour) is paused. Downloads that need it fail with the error code
+  `account_flagged` instead of trying again, and Settings offers *Use anyway*
+  (`DELETE /api/cookies/{platform}/flag`).
+- PWA appearance (Settings and a toggle in the header): light, dark, or system theme, an
+  optional pure-black background for OLED screens, and an accent colour (six presets or any
+  colour, adjusted so focus rings and text stay readable).
+- License text of the bundled Geist fonts (SIL Open Font License) next to the font files.
+
+### Changed
+
+- Logins (cookies): requests with a login are paced more gently (one second between requests,
+  fewer retries), and the link check is reused for five minutes, so a warning from the platform
+  is less likely.
+- Logins (cookies): Settings shows the latest expiry of a login's cookies and calls the login
+  expired only after that date, not when the first cookie runs out.
+
+### Fixed
+
+- PWA: the accent colour as text (active tab label, link to Settings) has the 4.5:1 contrast
+  WCAG asks for in the dark theme (it was 3.5:1).
+
+## [1.1.1] - Unreleased
+
+A visual polish of the Android app. The server image is unchanged apart from the version number.
+
+### Changed
+
+- Android: brand colors from the app icon in light and dark mode, also on devices with
+  wallpaper-based colors; bolder headings, rounder cards, and a home screen with the logo.
+- Android: format choices wrap as chips instead of a cramped segmented row.
+- Android: the tab bar hides while the keyboard is open, submitting a link closes the keyboard,
+  and once a preview is shown only the Download button stays highlighted.
+
 ## [1.1.0] - 2026-10-22
 
 Native Android app, and a visual redesign of the PWA.

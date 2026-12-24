@@ -24,7 +24,7 @@ class FakeGallery:
 
     def resolve(self, url): ...
 
-    def download(self, url, option, out_dir: Path, on_progress): ...
+    def download(self, url, option, out_dir: Path, on_progress, cancel=None): ...
 
 
 class FakeStore:
@@ -55,6 +55,9 @@ def route(url, store=None):
         ("https://music.youtube.com/watch?v=abc", ("youtube", "yt-dlp")),
         ("https://soundcloud.com/artist/track", ("soundcloud", "yt-dlp")),
         ("https://on.soundcloud.com/abc", ("soundcloud", "yt-dlp")),
+        ("https://x.com/u/status/1?s=20", ("x", "yt-dlp")),
+        ("https://mobile.twitter.com/u/status/1", ("x", "yt-dlp")),
+        ("https://netflix.com/u/status/1", ("web", "yt-dlp")),
     ],
 )
 def test_routing_without_cookies(url, expected):
@@ -81,10 +84,25 @@ def test_instagram_reels_stay_on_yt_dlp_with_cookies():
         "https://example.com/video",
         "https://evil.com/?u=https://www.tiktok.com/@u/photo/1",
         "https://tiktok.com.evil.com/@u/photo/1",
-        "http://127.0.0.1/p/abc/",
     ],
 )
-def test_unknown_hosts_are_unsupported(url):
+def test_unknown_hosts_reach_the_catch_all(url):
+    provider = default_providers(FakeStore("instagram"), gallery_dl=FakeGallery).for_url(url)
+
+    assert provider.platform == "web"
+    assert provider.extractors == ["default"]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/p/abc/",
+        "http://localhost:8000/api/health",
+        "https://192.168.1.5/video",
+        "https://youtube.com:8443/watch",
+    ],
+)
+def test_internal_hosts_and_ports_are_unsupported(url):
     with pytest.raises(UnsupportedUrlError):
         default_providers(FakeStore("instagram"), gallery_dl=FakeGallery).for_url(url)
 
@@ -99,18 +117,39 @@ def test_instagram_stories_are_rejected_by_yt_dlp_not_routed_elsewhere():
     assert provider.extractors == ["Instagram"]
 
 
-def test_every_provider_checks_the_domain_allowlist():
+def test_every_platform_provider_checks_the_domain_allowlist():
     providers = default_providers(FakeStore("instagram"), gallery_dl=FakeGallery)
 
     for provider in providers._providers:
+        if provider.platform == "web":
+            continue
         assert not provider.supports("https://example.com/p/abc/")
         assert re.match(r"^[a-z]+$", provider.platform)
+
+
+def test_the_catch_all_accepts_public_and_rejects_internal_hosts():
+    catch_all = default_providers(FakeStore(), gallery_dl=FakeGallery).for_url(
+        "https://example.com/video"
+    )
+
+    assert catch_all.supports("https://example.com/video")
+    assert not catch_all.supports("https://127.0.0.1/video")
+    assert not catch_all.supports("https://youtube.com:8443/watch")
 
 
 def test_platforms_are_listed_once_in_order():
     platforms = default_providers(FakeStore(), gallery_dl=FakeGallery).platforms
 
-    assert platforms == ["tiktok", "instagram", "facebook", "youtube", "soundcloud"]
+    assert platforms == [
+        "spotify",
+        "tiktok",
+        "instagram",
+        "facebook",
+        "youtube",
+        "soundcloud",
+        "x",
+        "web",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -130,14 +169,27 @@ def test_tiktok_share_links_are_resolved_by_the_short_link_extractor(url):
     assert {"TikTok", "TikTokVM"} <= provider._leaf_extractors
 
 
-def test_every_yt_dlp_provider_has_leaf_extractors_and_thumbnail_hosts():
+def test_every_platform_yt_dlp_provider_has_leaf_extractors_and_thumbnail_hosts():
     for provider in default_providers(FakeStore(), gallery_dl=FakeGallery)._providers:
-        if isinstance(provider, YtDlpProvider):
-            assert provider._leaf_extractors, provider.platform
-            assert provider._thumbnail_hosts, provider.platform
+        if not isinstance(provider, YtDlpProvider) or provider.platform == "web":
+            continue
+        assert provider._leaf_extractors, provider.platform
+        assert provider._thumbnail_hosts, provider.platform
     assert {"Facebook", "FacebookReel"} <= default_providers(None, gallery_dl=FakeGallery).for_url(
         "https://fb.watch/x"
     )._leaf_extractors
+
+
+def test_the_catch_all_uses_yt_dlp_defaults_without_host_restriction():
+    provider = default_providers(FakeStore(), gallery_dl=FakeGallery).for_url(
+        "https://example.com/video"
+    )
+
+    assert isinstance(provider, YtDlpProvider) and provider.platform == "web"
+    assert provider.extractors == ["default"]
+    assert provider._leaf_extractors is None
+    assert provider._playlist_extractors is None
+    assert provider._thumbnail_hosts is None
 
 
 @pytest.mark.parametrize(

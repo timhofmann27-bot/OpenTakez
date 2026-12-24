@@ -8,9 +8,9 @@
 - **Target viewports:** `390x844` (primary, phone) and `1280x800` (desktop, centered column max 40rem).
 
 ## Direction
-- **Tone:** utilitarian and calm, a tool, not a landing page. Dense enough to scan, no marketing copy, no hero.
-- **Palette:** neutral zinc base (dark default, light supported via `prefers-color-scheme`). One brand accent (violet, from the logo) only for the primary action and focus ring. Platform identity comes from small colored platform chips (YouTube red, SoundCloud orange, TikTok cyan, Instagram pink, Facebook blue), so the UI is not one hue family. No gradients, no blobs.
-- **Type:** system UI stack; tabular numbers for percent, speed, ETA, and duration; URLs in monospace.
+- **Tone:** utilitarian and calm, a tool, not a landing page. Dense enough to scan, no marketing copy; the empty home screen shows only the logo, one hint line, and the platform chips.
+- **Palette:** neutral zinc base (dark base; the theme follows the system by default and can be set to light or dark in Settings or with the header toggle, plus an optional pure-black OLED background). One brand accent (violet, from the logo) only for the primary action and focus ring; Settings offers other accents and a custom colour, which `lib/theme.ts` adjusts per theme so the focus ring keeps 3:1 against the surfaces and the button text 4.5:1. Platform identity comes from small colored platform chips (YouTube red, SoundCloud orange, TikTok cyan, Instagram pink, Facebook blue), so the UI is not one hue family. No gradients, no blobs.
+- **Type:** Geist and Geist Mono (bundled, Latin subset, SIL Open Font License, text in `web/public/fonts/OFL.txt`) with the system UI stack as fallback; tabular numbers for percent, speed, ETA, and duration; URLs in monospace.
 - **Memorable detail:** the link field lives in a fixed bottom "dock" on phones (thumb zone) with a big Paste button. Downloads show a thin, segmented progress meter that switches to an indeterminate stripe in the "processing" phase.
 - **Motion:** only state changes (preview appears, progress fills, item done). Respect `prefers-reduced-motion`.
 - **Layout:** single column, no cards inside cards. Preview is one card; format choice is a segmented radio group with ≥44px targets. Stable thumbnail aspect ratio (16:9 video, 1:1 audio), so nothing jumps while loading.

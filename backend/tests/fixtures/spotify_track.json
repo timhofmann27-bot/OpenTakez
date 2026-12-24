@@ -1,0 +1,92 @@
+{
+  "page": "/track/[id]",
+  "props": {
+    "pageProps": {
+      "state": {
+        "data": {
+          "entity": {
+            "artists": [
+              {
+                "name": "Rick Astley",
+                "uri": "spotify:artist:0gxyHStUsqpMadRV0Di1Qt"
+              }
+            ],
+            "audioPreview": {
+              "url": "https://p.scdn.co/mp3-preview/40a780b231e5ed130483bec7917b6c9a4f8a4708"
+            },
+            "contentRatings": {
+              "labels": []
+            },
+            "duration": 213573,
+            "hasVideo": false,
+            "id": "4uLU6hMCjMI75M1A2tKUQC",
+            "isExplicit": false,
+            "isMusicVideo": false,
+            "isNineteenPlus": false,
+            "isPlayable": true,
+            "name": "Never Gonna Give You Up",
+            "playabilityReason": "PLAYABLE",
+            "relatedEntityUri": "spotify:artist:0gxyHStUsqpMadRV0Di1Qt",
+            "releaseDate": {
+              "isoString": "1987-11-12T00:00:00Z"
+            },
+            "title": "Never Gonna Give You Up",
+            "type": "track",
+            "uri": "spotify:track:4uLU6hMCjMI75M1A2tKUQC",
+            "videoPreview": null,
+            "videoThumbnailImage": null,
+            "visualIdentity": {
+              "backgroundBase": {
+                "alpha": 255,
+                "blue": 118,
+                "green": 89,
+                "red": 0
+              },
+              "backgroundTintedBase": {
+                "alpha": 255,
+                "blue": 80,
+                "green": 53,
+                "red": 0
+              },
+              "image": [
+                {
+                  "maxHeight": 300,
+                  "maxWidth": 300,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02255e131abc1410833be95673"
+                },
+                {
+                  "maxHeight": 64,
+                  "maxWidth": 64,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00004851255e131abc1410833be95673"
+                },
+                {
+                  "maxHeight": 640,
+                  "maxWidth": 640,
+                  "url": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273255e131abc1410833be95673"
+                }
+              ],
+              "textBase": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 255,
+                "red": 255
+              },
+              "textBrightAccent": {
+                "alpha": 255,
+                "blue": 255,
+                "green": 255,
+                "red": 255
+              },
+              "textSubdued": {
+                "alpha": 255,
+                "blue": 251,
+                "green": 217,
+                "red": 124
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

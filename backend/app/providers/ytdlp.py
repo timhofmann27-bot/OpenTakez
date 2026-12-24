@@ -1,6 +1,7 @@
 import re
 import shutil
 import tempfile
+import threading
 import time
 from collections.abc import Callable
 from contextlib import nullcontext
@@ -16,6 +17,7 @@ from app.cookies import COOKIE_PLATFORMS, CookieStore
 from app.providers.base import (
     AUDIO_OPTIONS,
     VIDEO_OPTIONS,
+    Cancelled,
     DownloadedFiles,
     DownloadOption,
     MediaInfo,
@@ -43,12 +45,34 @@ _AUDIO_ONLY_EXTRACTORS = {"Soundcloud"}
 _LOGIN_HINTS = (
     "login required",
     "log in",
+    "requires authentication",
+    "not authorized to view",
     "registered users",
     "not granting access",
     "empty media response",
     "there is no video in this post",
 )
 _RATE_LIMIT = "rate-limit"
+# The platform says the account itself looks automated or compromised. Keep using the cookies and
+# the account gets restricted further, so they are paused instead.
+_FLAG_HINTS = (
+    "checkpoint",
+    "challenge required",
+    "challenge_required",
+    "suspicious",
+    "unusual activity",
+    "automated behavior",
+    "automated behaviour",
+)
+# A logged-in account is what gets flagged for automation: fewer, slower requests, no hammering.
+_LOGGED_IN_OPTIONS: dict[str, Any] = {
+    "sleep_interval_requests": 1,
+    "retries": 1,
+    "extractor_retries": 0,
+}
+# A link is resolved first and downloaded right after, so the second flat lookup can be reused.
+_FLAT_TTL_SECONDS = 300
+_FLAT_CACHE_MAX = 32
 _PLAYLIST_TYPES = ("playlist", "multi_video")
 _CHANNELS_UNSUPPORTED = (
     "Channels and profiles aren't supported yet. Share a single post, video, or playlist."
@@ -161,6 +185,7 @@ class YtDlpProvider:
         # videos too, so its entries alone can't tell it apart from a playlist.
         self._playlist_extractors = playlist_extractors
         self._thumbnail_hosts = thumbnail_hosts
+        self._flat_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self.options = VIDEO_OPTIONS
 
     def supports(self, url: str) -> bool:
@@ -187,6 +212,18 @@ class YtDlpProvider:
     def _error(self, error: DownloadError) -> ProviderError:
         message = _error_message(error)
         lowered = message.lower()
+        if (
+            self._cookies
+            and self.platform in COOKIE_PLATFORMS
+            and self._cookies.has(self.platform)
+            and any(h in lowered for h in _FLAG_HINTS)
+        ):
+            self._cookies.flag(self.platform)
+            return ProviderError(
+                f"{self.platform.capitalize()} flagged this login. The cookies are paused: check "
+                "the account, then upload new cookies in Settings.",
+                code="account_flagged",
+            )
         if _RATE_LIMIT in lowered:
             return ProviderError(f"{message} Try again later.")
         if self.platform in COOKIE_PLATFORMS and any(h in lowered for h in _LOGIN_HINTS):
@@ -203,10 +240,24 @@ class YtDlpProvider:
             "extract_flat": "in_playlist",
             "playlistend": settings.max_playlist_items,
         }
-        if cookiefile is not None:
-            options["cookiefile"] = str(cookiefile)
+        if cookiefile is None:
+            with self._ydl_factory(options) as ydl:
+                return ydl.extract_info(url, download=False)
+        options["cookiefile"] = str(cookiefile)
+        options.update(_LOGGED_IN_OPTIONS)
+        now = time.monotonic()
+        cached = self._flat_cache.get(url)
+        if cached and now - cached[0] < _FLAT_TTL_SECONDS:
+            return cached[1]
         with self._ydl_factory(options) as ydl:
-            return ydl.extract_info(url, download=False)
+            info = ydl.extract_info(url, download=False)
+        self._flat_cache = {
+            u: entry for u, entry in self._flat_cache.items() if now - entry[0] < _FLAT_TTL_SECONDS
+        }
+        if len(self._flat_cache) >= _FLAT_CACHE_MAX:
+            self._flat_cache.pop(next(iter(self._flat_cache)))
+        self._flat_cache[url] = (now, info)
+        return info
 
     def resolve(self, url: str) -> MediaInfo:
         try:
@@ -269,7 +320,12 @@ class YtDlpProvider:
         )
 
     def download(
-        self, url: str, option: DownloadOption, out_dir: Path, on_progress: ProgressCallback
+        self,
+        url: str,
+        option: DownloadOption,
+        out_dir: Path,
+        on_progress: ProgressCallback,
+        cancel: threading.Event | None = None,
     ) -> list[Path]:
         if option not in self.options:
             raise ProviderError("This download option isn't available for this link.")
@@ -284,17 +340,23 @@ class YtDlpProvider:
             aborted.append(ProviderError(reason))
             raise DownloadCancelled(reason)
 
-        def check_deadline() -> None:
+        def check_cancel() -> None:
+            if cancel is not None and cancel.is_set():
+                aborted.append(Cancelled())
+                raise DownloadCancelled("Download cancelled.")
+
+        def check_stop() -> None:
+            check_cancel()
             if time.monotonic() - started > settings.job_timeout_seconds:
                 abort("Download took too long and was stopped.")
 
         def progress_hook(d: dict[str, Any]) -> None:
+            check_stop()
             if d["status"] != "downloading":
                 return
             downloaded[d.get("filename", "")] = d["downloaded_bytes"]
             if sum(downloaded.values()) > max_total:
                 abort("Download is larger than the size limit.")
-            check_deadline()
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
             on_progress(
                 Progress(
@@ -306,12 +368,14 @@ class YtDlpProvider:
             )
 
         def postprocessor_hook(d: dict[str, Any]) -> None:
+            # Only a cancel stops here: a download that made it in time may finish converting.
+            check_cancel()
             if d["status"] == "started":
                 on_progress(Progress(phase="processing"))
 
         def match_filter(info: dict[str, Any], *, incomplete: bool = False) -> None:
             # Called for every playlist entry, also for ones that never start downloading.
-            check_deadline()
+            check_stop()
 
         log = _ErrorLog()
         options = {
@@ -332,10 +396,12 @@ class YtDlpProvider:
         try:
             with self._lease() as cookiefile:
                 info = self._extract_flat(url, cookiefile)
+                check_cancel()
                 if info.get("_type") in _PLAYLIST_TYPES:
                     self._validate_playlist(info)
                 if cookiefile is not None:
                     options["cookiefile"] = str(cookiefile)
+                    options.update(_LOGGED_IN_OPTIONS)
                 with self._ydl_factory(options) as ydl:
                     ydl.download([url])
         except DownloadCancelled:

@@ -137,8 +137,9 @@ export const api = {
     // The server's own clock, so the lifetime doesn't depend on this device's clock being right.
     return serverDate ? { ...body, server_date: serverDate } : body
   },
+  /** Deletes a finished job (204). A queued or running one is cancelled instead: 202 and the job. */
   deleteJob: (id: string) =>
-    request<void>(`/api/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    request<Job | undefined>(`/api/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   cookies: {
     list: () => request<CookieStatus[]>('/api/cookies'),
     /** Sends the raw cookies.txt; the caller must not keep the text around. */
@@ -150,6 +151,9 @@ export const api = {
       }),
     remove: (platform: string) =>
       request<void>(`/api/cookies/${encodeURIComponent(platform)}`, { method: 'DELETE' }),
+    /** Use the cookies again after the server paused them. */
+    release: (platform: string) =>
+      request<void>(`/api/cookies/${encodeURIComponent(platform)}/flag`, { method: 'DELETE' }),
   },
 }
 

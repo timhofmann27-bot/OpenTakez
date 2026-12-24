@@ -39,9 +39,44 @@ describe('CookieSettings', () => {
     expect(screen.getByText(/^Expires /)).toBeInTheDocument()
     expect(screen.getByText(/^Uploaded /)).toBeInTheDocument()
     expect(screen.getByText('Expired, upload a new file')).toBeInTheDocument()
-    expect(screen.getAllByText('No login')).toHaveLength(1) // facebook
+    expect(screen.getAllByText('No login')).toHaveLength(2) // facebook, x
     expect(screen.getByRole('button', { name: 'Replace: Instagram' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Upload cookies.txt: Facebook' })).toBeInTheDocument()
+  })
+
+  it('shows the longest-lived cookie as the expiry, not the earliest', async () => {
+    vi.spyOn(api.cookies, 'list').mockResolvedValue([
+      status('instagram', {
+        present: true,
+        cookie_count: 2,
+        earliest_expiry: '2026-10-24T00:00:00Z',
+        latest_expiry: '2027-10-01T00:00:00Z',
+      }),
+    ])
+
+    render(<CookieSettings />)
+
+    expect(await screen.findByText(/^Expires .*2027/)).toBeInTheDocument()
+  })
+
+  it('shows a paused login and releases it', async () => {
+    vi.spyOn(api.cookies, 'list').mockResolvedValue([
+      status('instagram', { present: true, cookie_count: 4, flagged: true, latest_expiry: '2027-10-01T00:00:00Z' }),
+    ])
+    const release = vi.spyOn(api.cookies, 'release').mockResolvedValue(undefined)
+    render(<CookieSettings />)
+
+    expect(
+      await screen.findByText('Instagram flagged this login. The cookies are paused to protect the account.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^Expires /)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use anyway: Instagram' }))
+
+    expect(release).toHaveBeenCalledWith('instagram')
+    await waitFor(() => expect(screen.queryByText(/flagged this login/)).not.toBeInTheDocument())
+    expect(screen.getByText(/^Expires /)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Use anyway/ })).not.toBeInTheDocument()
   })
 
   it('uploads a file and reports ignored cookies', async () => {
@@ -103,7 +138,7 @@ describe('CookieSettings', () => {
 
     await userEvent.click(button)
     await waitFor(() => expect(remove).toHaveBeenCalledWith('instagram'))
-    expect(await screen.findAllByText('No login')).toHaveLength(3)
+    expect(await screen.findAllByText('No login')).toHaveLength(4)
   })
 
   it('disables uploads over plain http to a remote host', async () => {
@@ -169,13 +204,13 @@ describe('CookieSettings', () => {
     vi.spyOn(api.cookies, 'list').mockReturnValue(list.promise)
     render(<CookieSettings />)
 
-    expect(screen.getAllByText('Loading …')).toHaveLength(3)
+    expect(screen.getAllByText('Loading …')).toHaveLength(4)
     expect(screen.queryByText('No login')).not.toBeInTheDocument()
     const upload = screen.getByRole('button', { name: 'Upload cookies.txt: Instagram' })
     expect(upload).toHaveAttribute('aria-disabled', 'true')
 
     list.resolve([])
-    expect(await screen.findAllByText('No login')).toHaveLength(3)
+    expect(await screen.findAllByText('No login')).toHaveLength(4)
     expect(upload).toHaveAttribute('aria-disabled', 'false')
   })
 
@@ -202,7 +237,7 @@ describe('CookieSettings', () => {
     act(() => updateSettings({ serverUrl: 'https://other.example.com' }))
 
     expect(screen.queryByText('Logged in · 4 cookies')).not.toBeInTheDocument()
-    expect(screen.getAllByText('Loading …')).toHaveLength(3)
+    expect(screen.getAllByText('Loading …')).toHaveLength(4)
   })
 
   it('moves focus to the upload button after a delete and announces it', async () => {
@@ -250,14 +285,14 @@ describe('CookieSettings', () => {
     })
     render(<CookieSettings />)
     await screen.findAllByText('No login')
-    expect(screen.getAllByRole('status')).toHaveLength(3)
+    expect(screen.getAllByRole('status')).toHaveLength(4)
 
     await userEvent.upload(screen.getByTestId('cookie-file-instagram'), textFile('abc'))
 
     await waitFor(() =>
       expect(screen.getAllByRole('status').some((el) => el.textContent === 'Cookies saved')).toBe(true),
     )
-    expect(screen.getAllByRole('status')).toHaveLength(3)
+    expect(screen.getAllByRole('status')).toHaveLength(4)
   })
 
   it('treats a 404 on delete as success', async () => {
@@ -268,7 +303,7 @@ describe('CookieSettings', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Delete: Instagram' }))
 
-    expect(await screen.findAllByText('No login')).toHaveLength(3)
+    expect(await screen.findAllByText('No login')).toHaveLength(4)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 

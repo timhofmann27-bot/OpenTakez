@@ -63,7 +63,11 @@ export type CookieStatus = {
   uploaded_at?: string | null
   cookie_count: number
   earliest_expiry?: string | null
+  /** When the longest-lived cookie ends, usually the login itself. */
+  latest_expiry?: string | null
   expired: boolean
+  /** The platform flagged the account; the server stopped using these cookies. */
+  flagged?: boolean
   domains: string[]
 }
 

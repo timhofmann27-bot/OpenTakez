@@ -1,3 +1,4 @@
+import threading
 from collections.abc import Callable, Iterable
 from enum import StrEnum
 from pathlib import Path
@@ -67,6 +68,13 @@ class ProviderError(Exception):
         self.code = code
 
 
+class Cancelled(ProviderError):
+    """The download was stopped on request. Not a failure, so the apps show no error for it."""
+
+    def __init__(self) -> None:
+        super().__init__("Download cancelled.", code="cancelled")
+
+
 class DownloadedFiles(list[Path]):
     """The files of a download. `skipped` counts items that failed while others succeeded."""
 
@@ -85,7 +93,15 @@ class Provider(Protocol):
     def resolve(self, url: str) -> MediaInfo: ...
 
     def download(
-        self, url: str, option: DownloadOption, out_dir: Path, on_progress: ProgressCallback
+        self,
+        url: str,
+        option: DownloadOption,
+        out_dir: Path,
+        on_progress: ProgressCallback,
+        cancel: threading.Event | None = None,
     ) -> list[Path]:
-        """Download into `out_dir` (empty, owned by the caller) and return the final files."""
+        """Download into `out_dir` (empty, owned by the caller) and return the final files.
+
+        Once `cancel` is set, stop as soon as practical and raise `Cancelled`.
+        """
         ...

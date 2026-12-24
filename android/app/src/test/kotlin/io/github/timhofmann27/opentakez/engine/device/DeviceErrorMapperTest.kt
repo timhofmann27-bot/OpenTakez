@@ -37,6 +37,14 @@ class DeviceErrorMapperTest {
     }
 
     @Test
+    fun `photo posts on x need the server`() {
+        val message = "ERROR: [twitter] 1: No video could be found in this tweet"
+
+        assertTrue(DeviceErrorMapper.map(message, "x") is EngineError.NeedsServer)
+        assertTrue(DeviceErrorMapper.map(message, "web") is EngineError.Platform)
+    }
+
+    @Test
     fun `ambiguous messages are not login required`() {
         listOf(
             "[Facebook] abc: This content isn't available right now",

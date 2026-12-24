@@ -33,12 +33,12 @@ export function Nav() {
                   e.preventDefault()
                   navigate(item.path)
                 }}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-lg sm:px-2.5 sm:text-sm ${current ? 'text-accent sm:bg-accent/10 sm:text-fg' : 'text-muted hover:text-fg'}`}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium sm:min-h-9 sm:flex-row sm:gap-1.5 sm:rounded-lg sm:px-2.5 sm:text-sm ${current ? 'text-accent-text sm:bg-accent/10 sm:text-fg' : 'text-muted hover:text-fg'}`}
               >
                 {current && (
                   <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-accent sm:hidden" />
                 )}
-                <Icon name={item.icon} />
+                <Icon name={item.icon} className="size-5 sm:hidden" />
                 {t(item.label)}
                 {item.path === '/downloads' && active > 0 && (
                   <span className="absolute top-1.5 left-1/2 ml-2 min-w-4 rounded-full bg-accent px-1 text-center text-[0.65rem] leading-4 text-accent-fg tabular-nums sm:static sm:ml-0">

@@ -12,24 +12,10 @@ requests are welcome.
 | M2 | PWA: paste or share a link, format picker, live progress, history, settings, Android share target; security hardening (generated token, limits, CSP, log redaction). |
 | M3 | TikTok, Instagram, Facebook; photo posts via gallery-dl; playlists and carousels with ZIP; cookie upload for logged-in content. |
 | M5 | Release 1.0: download tickets instead of the token in URLs, rate limits and login lockout, allowed hosts, read-only container, multi-arch images on GHCR (amd64, arm64), Dependabot, self-hosting docs. |
+| M6 | Release 1.1: native Android app (Kotlin, Jetpack Compose) that downloads on the phone with yt-dlp and ffmpeg, or sends the link to your own server; share target, queue, history, in-app yt-dlp updates; signed per-ABI APKs on GitHub Releases. See the [Android guide](android.md). |
+| M7 | Spotify: track, album, and playlist links download without taking any audio from Spotify — public embed metadata, recordings matched from YouTube Music, mutagen tags and cover, files renamed after the entries. The Android app sends Spotify links to the server. See the [plan](plans/spotify.md). |
 
 See the [changelog](../CHANGELOG.md) for details.
-
-## In progress: M6, native Android app
-
-A native app that downloads on the phone itself, without a server. Planned as release 1.1.0;
-this entry moves to *Done* when it ships. See the [Android guide](android.md).
-
-- Kotlin and Jetpack Compose, using [youtubedl-android](https://github.com/yausername/youtubedl-android)
-  (yt-dlp, ffmpeg, and Python bundled for Android), so downloads run on the device.
-- Same flow as the PWA: share a link from any app, pick a format, the file lands in the
-  device's Downloads, Music, or Pictures folder.
-- Optional: send a link to your self-hosted server instead of downloading locally. Photo posts,
-  carousels, and anything that needs a login go through the server.
-- Signed per-ABI APKs on GitHub Releases, installable and updatable with
-  [Obtainium](https://obtainium.imranr.dev). Not on Google Play: its policies don't allow apps
-  that download from YouTube.
-- yt-dlp updates inside the app, because platform fixes can't wait for an app release.
 
 ## Later: F-Droid
 
@@ -51,19 +37,11 @@ An optional loopback server for people who already run Termux. See [termux.md](t
 The Android app does not connect to it (https only). One arm64 phone completed an Instagram
 video download in the browser; CI does not run this path.
 
-## Planned: Spotify
+## Spotify: why embed metadata, not the API
 
-Spotify links (tracks, albums, playlists) will be supported **without taking any audio from
-Spotify**:
-
-1. Read the public metadata (title, artists, album, duration, cover) from Spotify's public embed
-   pages (`https://open.spotify.com/embed/track/...`), which need no account or API key.
-2. Search for the matching recording on YouTube Music and pick the best match by title,
-   artists, and duration.
-3. Download that recording and tag it with the Spotify metadata and cover.
-
-Optionally, instance owners can add their own Spotify API credentials for more reliable
-metadata (for example long playlists). This stays optional on purpose.
+Spotify links download **without taking any audio from Spotify**: the metadata comes from
+the public embed pages (no account or API key), the recording is matched on YouTube Music
+and tagged with the Spotify metadata and cover.
 
 **Why not API-first.** Since February 2026, Spotify's Web API is much harder to use for a
 self-hosted project
@@ -84,9 +62,8 @@ around any other technical protection measure. See the [DISCLAIMER](../DISCLAIME
 
 Not scheduled; contributions welcome.
 
-- Cancel running jobs from the PWA.
 - Per-user tokens (with names, so they can be revoked one by one) instead of one shared token.
 - Notifications when a download finishes (Web Push).
 - Persist jobs across restarts.
-- More platforms that yt-dlp or gallery-dl already support (X/Twitter, Reddit, Vimeo, Bandcamp).
+- More platforms that yt-dlp or gallery-dl already support (Reddit, Vimeo, Bandcamp).
 - Subtitles and chapter metadata.

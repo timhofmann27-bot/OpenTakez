@@ -140,8 +140,10 @@ internal class ParsedInfo private constructor(private val info: InfoDto, private
         }
 
         private fun validatedEntries(info: InfoDto, platform: String): List<InfoDto> {
-            val rules = rulesByPlatform.getValue(platform)
-            if (rules.playlists != null && info.extractorKey !in rules.playlists) {
+            // The "web" catch-all has no rules: any extractor and any playlist pass, like the server.
+            val rules = rulesByPlatform[platform]
+            val playlists = rules?.playlists
+            if (playlists != null && info.extractorKey !in playlists) {
                 throw EngineError.Platform(CHANNELS_UNSUPPORTED)
             }
             // Channel tabs share YouTube's playlist extractor; only /playlist?list= is a playlist.
@@ -149,7 +151,7 @@ internal class ParsedInfo private constructor(private val info: InfoDto, private
                 throw EngineError.Platform(CHANNELS_UNSUPPORTED)
             }
             val entries = info.entries.orEmpty().filterNotNull()
-            if (entries.any { it.isPlaylist || it.entryKey !in rules.leaves }) {
+            if (entries.any { it.isPlaylist || (rules != null && it.entryKey !in rules.leaves) }) {
                 throw EngineError.Platform(CHANNELS_UNSUPPORTED)
             }
             if (entries.isEmpty()) throw EngineError.Platform("This playlist is empty.")

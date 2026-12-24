@@ -5,8 +5,10 @@
 All-in-one, self-hosted media downloader. Paste or share a link and get the video, photo, or
 audio file.
 
-Supported: YouTube, TikTok, Instagram, Facebook, and SoundCloud, including photo posts,
-playlists, and carousels. Spotify is [planned](docs/roadmap.md#planned-spotify).
+Supported: any site that yt-dlp can handle — including YouTube, TikTok, Instagram, Facebook, X,
+and SoundCloud, with photo posts, playlists, and carousels. Links on other sites go to
+yt-dlp's generic extractor. Spotify links download the
+[matching recording from YouTube Music](docs/roadmap.md#spotify-why-embed-metadata-not-the-api).
 
 - **PWA**: install it on your phone, then use *Share → OpenTakez* from any app.
 - **Self-hosted**: one Docker container (`linux/amd64` and `linux/arm64`), powered by
@@ -56,11 +58,12 @@ settings, backups, updating, Raspberry Pi, troubleshooting.
 Playlists, sets, and carousels are cut off after `OPENTAKEZ_MAX_PLAYLIST_ITEMS` items; channels
 and profiles are refused. Files larger than `OPENTAKEZ_MAX_FILE_MB`, or jobs larger than
 `OPENTAKEZ_MAX_JOB_MB`, are skipped, and at most `OPENTAKEZ_MAX_QUEUED_JOBS` downloads may be
-pending at once. Downloads are deleted after `OPENTAKEZ_FILE_TTL_HOURS`.
+pending at once. Downloads are deleted after `OPENTAKEZ_FILE_TTL_HOURS`. A queued or running
+download can be cancelled; a step that runs ffmpeg (merging, converting) finishes first.
 
 ### Logins (cookies)
 
-Instagram posts, and some TikTok and Facebook content, can only be loaded while logged in. You
+Instagram posts, and some TikTok, Facebook, and X content, can only be loaded while logged in. You
 can give the server a login session as a `cookies.txt` file (Settings → Logins in the app):
 
 1. Log in to the site in a desktop browser.
@@ -77,7 +80,13 @@ Settings (or remove the file) at any time.
 **Use a secondary account.** Platforms can restrict or ban accounts that automated tools use,
 and anyone with access to the data volume or a backup of it can use the session. Never upload
 the cookies of your main account. Cookies expire; upload a fresh file when downloads ask for a
-login again.
+login again. When the downloader renews the session during a download, the server keeps the
+renewed cookies, so a login often outlasts the file you exported. Requests with a login are
+paced gently, and the link check is reused for five minutes. If a platform shows a warning sign
+(a checkpoint, "suspicious activity", automated behaviour), the server stops using that login:
+Settings shows it as paused until you upload new cookies, delete them, or choose *Use anyway*,
+and downloads that need it fail with the error code `account_flagged`. None of this stops a
+platform from restricting an account.
 
 **Image downloads run as the same user as the app.** gallery-dl is a separate program, but it
 runs as the app's user, so in principle it could read the stored cookies. This is an accepted
@@ -109,7 +118,7 @@ become invalid when the server restarts.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/health` | Version, supported platforms, whether a token is required (no auth) |
+| GET | `/api/health` | Versions (app, yt-dlp, gallery-dl), supported platforms, platforms that take cookies, whether a token is required (no auth) |
 | POST | `/api/resolve` | `{"url"}` → title, thumbnail, duration, item count, download options |
 | POST | `/api/jobs` | `{"url", "option"}` → start a download job |
 | GET | `/api/jobs/{id}` | Job status, progress, and file names |
@@ -118,10 +127,11 @@ become invalid when the server restarts.
 | GET | `/api/jobs/{id}/file` | The (first) downloaded file (Bearer or `?ticket=`) |
 | GET | `/api/jobs/{id}/files/{index}` | File number `index` (from 0) of a job (Bearer or `?ticket=`) |
 | GET | `/api/jobs/{id}/zip` | All files of a job as a streamed ZIP (Bearer or `?ticket=`) |
-| DELETE | `/api/jobs/{id}` | Delete a finished job and its files |
+| DELETE | `/api/jobs/{id}` | Delete a finished job and its files. A queued or running job is cancelled instead (`202`): it ends as an error with the code `cancelled` and its files are removed |
 | GET | `/api/cookies` | Which platforms have cookies uploaded (never their content) |
 | PUT | `/api/cookies/{platform}` | Upload a `cookies.txt` as the raw `text/plain` body |
 | DELETE | `/api/cookies/{platform}` | Remove the cookies of a platform |
+| DELETE | `/api/cookies/{platform}/flag` | Use a paused login again (after a warning sign from the platform) |
 
 `url` may be shared text that contains a link. Options: `video-best`, `video-1080`, `video-720`,
 `audio-mp3`, `audio-m4a`, `image-original`.
@@ -162,6 +172,7 @@ Checks:
 cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest
 cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 cd web && pnpm test:e2e   # Playwright, mocked API (first: pnpm exec playwright install chromium)
+cd web && UPDATE_EVIDENCE=1 pnpm test:e2e   # same, and refresh the screenshots in docs/design/evidence
 
 # Real downloads from YouTube and SoundCloud (needs network)
 cd backend && uv run pytest -m slow
@@ -202,3 +213,6 @@ docs/      Self-hosting guide, Android guide, roadmap, design contracts
 
 [GPL-3.0](LICENSE). gallery-dl (GPL-2.0-only) is shipped as a separate program; see the
 [DISCLAIMER](DISCLAIMER.md).
+
+The bundled fonts Geist and Geist Mono are licensed under the
+[SIL Open Font License 1.1](web/public/fonts/OFL.txt).

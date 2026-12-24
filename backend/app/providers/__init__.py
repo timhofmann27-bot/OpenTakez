@@ -5,6 +5,10 @@ from app.config import settings
 from app.cookies import CookieStore
 from app.providers.base import Provider
 from app.providers.gallerydl import GalleryDlProvider
+from app.providers.spotify import SpotifyProvider
+from app.providers.x import DOMAINS as X_DOMAINS
+from app.providers.x import POST_PATH as X_POST_PATH
+from app.providers.x import XProvider
 from app.providers.ytdlp import YtDlpProvider
 
 # CDN hosts the platforms serve thumbnails from (seen in real resolve output).
@@ -54,6 +58,7 @@ def default_providers(
     }
     return Providers(
         [
+            SpotifyProvider(),
             gallery_dl(
                 "tiktok",
                 ["tiktok.com"],
@@ -119,6 +124,29 @@ def default_providers(
                 # Profiles list plain tracks too; only sets/albums count as playlists.
                 playlist_extractors={"SoundcloudSet"},
                 thumbnail_hosts=["sndcdn.com"],
+            ),
+            XProvider(
+                YtDlpProvider(
+                    "x",
+                    X_DOMAINS,
+                    # Posts can embed videos from other sites, so every extractor is allowed.
+                    ["default"],
+                    max_filesize=max_filesize,
+                    cookies=cookies,
+                    thumbnail_hosts=["twimg.com"],
+                ),
+                gallery_dl(
+                    "x", X_DOMAINS, X_POST_PATH, cookies, thumbnail_hosts=["twimg.com"], **gallery
+                ),
+            ),
+            # Catch-all: "default" is yt-dlp's full extractor set (generic extractor included),
+            # so any other public site downloads too. Restricted hosts stay out via "*".
+            YtDlpProvider(
+                "web",
+                domains=["*"],
+                extractors=["default"],
+                max_filesize=max_filesize,
+                thumbnail_hosts=None,
             ),
         ]
     )

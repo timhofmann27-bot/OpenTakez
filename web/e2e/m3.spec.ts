@@ -1,7 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { MEDIA, mockApi } from './mock-api'
 
-const SHOTS = '../docs/design/evidence'
+// The committed images in docs/design/evidence only change on purpose: UPDATE_EVIDENCE=1 pnpm test:e2e.
+// A normal run writes them to test-results/ (ignored), so the working tree stays clean.
+const SHOTS = process.env.UPDATE_EVIDENCE === '1' ? '../docs/design/evidence' : 'test-results/evidence'
 
 const PHOTO_POST = {
   url: 'https://www.instagram.com/p/abc/',
@@ -14,6 +16,17 @@ const PHOTO_POST = {
   options: ['image-original'],
   item_count: 10,
   total_items: 14,
+}
+
+// Evidence must be reproducible: load the webfonts and finish animations before capturing.
+async function shot(page: Page, name: string, scrollTo?: Locator) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+  await scrollTo?.evaluate((el) =>
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16),
+  )
+  await page.screenshot({ path: `${SHOTS}/${name}`, animations: 'disabled' })
 }
 
 async function resolve(page: Page, link: string, title: string) {
@@ -31,7 +44,7 @@ test('image post preview shows the item count and truncation notice', async ({ p
   await expect(page.getByText('Only the first 10 of 14 items will be downloaded.')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Original' })).toBeChecked()
   await expect(page.getByText('Photos')).toBeVisible()
-  await page.screenshot({ path: `${SHOTS}/390x844-m3-image-preview.png` })
+  await shot(page, '390x844-m3-image-preview.png')
 
   await page.getByRole('button', { name: 'Download' }).click()
   await expect(page).toHaveURL(/\/downloads$/)
@@ -55,7 +68,7 @@ test('multi-file job offers a ZIP and one link per file', async ({ page }) => {
   await expect(page.getByText('2.3 MB')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save IMG_0002.jpg' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.screenshot({ path: `${SHOTS}/390x844-m3-multi-file.png` })
+  await shot(page, '390x844-m3-multi-file.png')
 
   // Clicking starts a browser download; page.route doesn't see those requests.
   const download = page.waitForEvent('download')
@@ -116,7 +129,7 @@ test.describe('cookies in Settings', () => {
   test('uploads, replaces and deletes a login', async ({ page }) => {
     const mock = await mockApi(page, { cookieDropped: 3 })
     await page.goto('/settings')
-    await expect(page.getByText('No login')).toHaveCount(3)
+    await expect(page.getByText('No login')).toHaveCount(4)
 
     await page.getByTestId('cookie-file-instagram').setInputFiles({
       name: 'cookies.txt',
@@ -128,15 +141,14 @@ test.describe('cookies in Settings', () => {
     expect(mock.cookiePuts).toHaveLength(1)
     expect(mock.cookiePuts[0]).toMatchObject({ platform: 'instagram', contentType: 'text/plain' })
     await expect(page.getByRole('button', { name: 'Replace: Instagram' })).toBeVisible()
-    await page.getByRole('heading', { name: 'Logins (cookies)' }).evaluate((el) => el.scrollIntoView({ block: 'start' }))
-    await page.screenshot({ path: `${SHOTS}/390x844-m3-cookies.png` })
+    await shot(page, '390x844-m3-cookies.png', page.getByRole('heading', { name: 'Logins (cookies)' }))
 
     page.once('dialog', (dialog) => {
       expect(dialog.message()).toBe('Delete the Instagram login from the server?')
       void dialog.accept()
     })
     await page.getByRole('button', { name: 'Delete: Instagram' }).click()
-    await expect(page.getByText('No login')).toHaveCount(3)
+    await expect(page.getByText('No login')).toHaveCount(4)
   })
 
   test('shows the server error for an invalid file', async ({ page }) => {

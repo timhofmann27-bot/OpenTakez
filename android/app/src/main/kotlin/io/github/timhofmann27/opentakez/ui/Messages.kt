@@ -12,6 +12,7 @@ private val GUESS_HOSTS = listOf(
     Regex("""(^|\.)instagram\.com$""") to "instagram",
     Regex("""(^|\.)tiktok\.com$""") to "tiktok",
     Regex("""(^|\.)(facebook\.com|fb\.watch|fb\.com)$""") to "facebook",
+    Regex("""(^|\.)(x\.com|twitter\.com)$""") to "x",
 )
 
 /** Best-effort platform from a link, for errors raised before the engine could say (login required). */
@@ -64,6 +65,8 @@ private val PLATFORM_NAMES = mapOf(
     "instagram" to "Instagram",
     "facebook" to "Facebook",
     "spotify" to "Spotify",
+    "x" to "X",
+    "web" to "Web",
 )
 
 fun platformName(platform: String): String = PLATFORM_NAMES[platform.lowercase(Locale.ROOT)] ?: platform

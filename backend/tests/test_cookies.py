@@ -177,6 +177,105 @@ def test_lease_cleaned_on_exception(store):
     assert not run_dir.exists()
 
 
+def stored_text(store, platform="instagram"):
+    return (store._dir / f"{platform}.txt").read_text()
+
+
+def test_lease_keeps_cookies_the_platform_rotated(store):
+    store.save("instagram", line(value="old"))
+    with store.lease("instagram") as path:
+        path.write_text(HEADER + line(value="rotated") + "\n" + line(name="new") + "\n")
+    stored = stored_text(store)
+    assert "rotated" in stored and "old" not in stored
+    assert store.status("instagram").cookie_count == 2
+
+
+def test_lease_keeps_rotation_even_if_the_run_failed(store):
+    store.save("instagram", line(value="old"))
+    with pytest.raises(RuntimeError), store.lease("instagram") as path:
+        path.write_text(line(value="rotated"))
+        raise RuntimeError
+    assert "rotated" in stored_text(store)
+
+
+@pytest.mark.parametrize("junk", ["", "modified by tool", "# only a comment\n", line("evil.com")])
+def test_lease_ignores_an_unusable_copy(store, junk):
+    store.save("instagram", line(value="orig"))
+    before = stored_text(store)
+    with store.lease("instagram") as path:
+        path.write_text(junk)
+    assert stored_text(store) == before
+
+
+def test_lease_unchanged_copy_leaves_the_file_alone(store):
+    store.save("instagram", line())
+    mtime = (store._dir / "instagram.txt").stat().st_mtime_ns
+    with store.lease("instagram"):
+        pass
+    assert (store._dir / "instagram.txt").stat().st_mtime_ns == mtime
+
+
+def test_lease_does_not_overwrite_a_newer_upload(store):
+    store.save("instagram", line(value="orig"))
+    with store.lease("instagram") as path:
+        store.save("instagram", line(value="uploaded"))
+        path.write_text(line(value="rotated"))
+    assert "uploaded" in stored_text(store)
+
+
+def test_lease_does_not_resurrect_a_deleted_file(store):
+    store.save("instagram", line())
+    with store.lease("instagram") as path:
+        store.delete("instagram")
+        path.write_text(line(value="rotated"))
+    assert not store.has("instagram")
+
+
+def test_lease_drops_other_sites_from_the_rotated_copy(store):
+    store.save("instagram", line())
+    with store.lease("instagram") as path:
+        path.write_text(line(value="r") + "\n" + line("evil.com", name="x") + "\n")
+    assert "evil.com" not in stored_text(store)
+
+
+def test_flag_pauses_cookies_without_deleting_them(store):
+    store.save("instagram", line())
+    store.flag("instagram")
+    assert store.is_flagged("instagram")
+    assert not store.has("instagram")
+    assert store.status("instagram").present and store.status("instagram").flagged
+    with store.lease("instagram") as path:
+        assert path is None
+
+
+def test_flag_needs_stored_cookies(store):
+    store.flag("instagram")
+    assert not store.is_flagged("instagram")
+
+
+def test_upload_delete_and_unflag_clear_the_flag(store):
+    store.save("instagram", line())
+    store.flag("instagram")
+    store.save("instagram", line(value="new"))
+    assert not store.is_flagged("instagram") and store.has("instagram")
+
+    store.flag("instagram")
+    store.unflag("instagram")
+    assert store.has("instagram")
+
+    store.flag("instagram")
+    store.delete("instagram")
+    store.save("instagram", line())
+    assert not store.is_flagged("instagram")
+
+
+def test_status_reports_latest_expiry_and_expired_only_when_all_are(store):
+    up = store.save("instagram", line(expiry=1000) + "\n" + line(name="b", expiry=FAR))
+    assert up.earliest_expiry == datetime.fromtimestamp(1000, UTC)
+    assert up.latest_expiry == datetime.fromtimestamp(FAR, UTC)
+    assert not up.expired
+
+
 def test_run_dir_cleared_at_startup(tmp_path):
     stale = tmp_path / "run" / "old"
     stale.mkdir(parents=True)

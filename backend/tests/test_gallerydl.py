@@ -2,13 +2,14 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from pathlib import Path
 
 import pytest
 
 from app.cookies import CookieStore
-from app.providers.base import MediaKind, ProviderError
+from app.providers.base import Cancelled, MediaKind, ProviderError
 from app.providers.gallerydl import CompletedRun, GalleryDlProvider, SizeWatch, run_subprocess
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -21,7 +22,7 @@ class FakeRunner:
         self.files = files or {}
         self.calls: list[dict] = []
 
-    def __call__(self, argv, *, env, cwd, timeout, watch=None):
+    def __call__(self, argv, *, env, cwd, timeout, watch=None, cancel=None):
         config_path = Path(argv[argv.index("-c") + 1])
         config = json.loads(config_path.read_text())
         cookie_file = config["extractor"].get("cookies")
@@ -32,6 +33,7 @@ class FakeRunner:
                 "cwd": cwd,
                 "timeout": timeout,
                 "watch": watch,
+                "cancel": cancel,
                 "config": config,
                 "config_mode": config_path.stat().st_mode & 0o777,
                 "cookie_text": Path(cookie_file).read_text() if cookie_file else None,
@@ -191,6 +193,32 @@ def test_login_required_from_stderr_on_download(tmp_path):
     assert e.value.code == "login_required"
 
 
+@pytest.mark.parametrize(
+    "err",
+    [
+        "[instagram][error] HTTP redirect to challenge page",
+        "[instagram][error] checkpoint required",
+    ],
+)
+def test_account_warning_pauses_cookies(store, tmp_path, err):
+    store.save("instagram", COOKIE_LINE)
+    with pytest.raises(ProviderError) as e:
+        make(FakeRunner(CompletedRun(4, "", err)), store).download(
+            "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None
+        )
+    assert e.value.code == "account_flagged"
+    assert store.is_flagged("instagram") and not store.has("instagram")
+
+
+def test_account_warning_without_cookies_is_just_a_login_problem(tmp_path):
+    err = "[instagram][error] HTTP redirect to challenge page"
+    with pytest.raises(ProviderError) as e:
+        make(FakeRunner(CompletedRun(4, "", err))).download(
+            "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None
+        )
+    assert e.value.code != "account_flagged"
+
+
 def test_other_failure_is_sanitized():
     err = "Traceback ... /home/secret/path/config.json token=abc"
     with pytest.raises(ProviderError) as e:
@@ -248,6 +276,26 @@ def test_download_lists_sorted_files_and_skips_junk(tmp_path):
 def test_download_no_files(tmp_path):
     with pytest.raises(ProviderError):
         make(FakeRunner()).download(
+            "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None
+        )
+
+
+def test_download_hands_the_cancel_flag_to_the_runner(tmp_path):
+    cancel = threading.Event()
+    runner = FakeRunner(files={"a.jpg": b"1"})
+
+    make(runner).download(
+        "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None, cancel
+    )
+
+    assert runner.calls[0]["cancel"] is cancel
+
+
+def test_a_cancelled_run_is_a_cancelled_error(tmp_path):
+    runner = FakeRunner(CompletedRun(-9, "", "", cancelled=True), files={"a.jpg": b"1"})
+
+    with pytest.raises(Cancelled):
+        make(runner).download(
             "https://www.instagram.com/p/abc/", "image-original", tmp_path, lambda _: None
         )
 
@@ -490,6 +538,33 @@ def test_run_subprocess_kills_the_process_group_over_the_size_cap(tmp_path):
 
     assert r.too_large and not r.timed_out
     assert time.monotonic() - start < 15
+
+
+def test_run_subprocess_cancel_kills_the_process_group(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.providers.gallerydl.SIZE_POLL_SECONDS", 0.1)
+    marker = tmp_path / "child-alive"
+    child = tmp_path / "child.py"
+    child.write_text(f"import time\ntime.sleep(1.5)\nopen({str(marker)!r}, 'w')\n")
+    code = (
+        "import subprocess, sys, time\n"
+        f"subprocess.Popen([sys.executable, {str(child)!r}])\n"
+        "time.sleep(60)\n"
+    )
+    cancel = threading.Event()
+    threading.Timer(0.4, cancel.set).start()
+    start = time.monotonic()
+
+    r = run_subprocess(
+        [sys.executable, "-c", code],
+        env={"PATH": os.defpath},
+        cwd=tmp_path,
+        timeout=60,
+        cancel=cancel,
+    )
+
+    assert r.cancelled and not r.timed_out and time.monotonic() - start < 10
+    time.sleep(2)
+    assert not marker.exists()  # the grandchild was killed too
 
 
 def test_run_subprocess_under_the_cap_is_unaffected(tmp_path):

@@ -8,6 +8,8 @@ object DeviceErrorMapper {
     private val loginHints = listOf(
         "login required",
         "log in",
+        "requires authentication",
+        "not authorized to view",
         "registered users",
         "not granting access",
         "empty media response",
@@ -15,7 +17,7 @@ object DeviceErrorMapper {
     )
 
     // The server's COOKIE_PLATFORMS: where a login can help.
-    private val cookiePlatforms = setOf("instagram", "tiktok", "facebook")
+    private val cookiePlatforms = setOf("instagram", "tiktok", "facebook", "x")
 
     private val ansi = Regex("\u001b\\[[0-9;]*m")
 
@@ -26,6 +28,8 @@ object DeviceErrorMapper {
             "no space left" in lowered -> EngineError.StorageFull()
             "rate-limit" in lowered -> EngineError.RateLimited(null)
             platform == "youtube" && isBlock(lowered) -> EngineError.YoutubeBlocked()
+            // Photo posts: only the server has gallery-dl.
+            platform == "x" && "no video could be found" in lowered -> EngineError.NeedsServer()
             "unsupported url" in lowered -> EngineError.Unsupported()
             platform in cookiePlatforms && loginHints.any { it in lowered } -> EngineError.LoginRequired(platform)
             else -> EngineError.Platform(message)

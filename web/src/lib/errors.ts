@@ -2,8 +2,9 @@ import type { Translate } from '../i18n'
 import { platformName } from './platforms'
 import { ApiError } from './api'
 
+/** The fix is in Settings: no login yet, or the platform flagged the one the server has. */
 export const isLoginRequired = (error: unknown) =>
-  error instanceof ApiError && error.code === 'login_required'
+  error instanceof ApiError && (error.code === 'login_required' || error.code === 'account_flagged')
 
 /**
  * User-facing text for an API error. Server details are shown as-is for platform errors.
@@ -15,6 +16,10 @@ export function errorMessage(error: unknown, t: Translate, platform = ''): strin
     return platform
       ? t('error.loginRequired', { platform: platformName(platform) })
       : t('error.loginRequiredGeneric')
+  if (error.code === 'account_flagged')
+    return platform
+      ? t('error.accountFlagged', { platform: platformName(platform) })
+      : t('error.accountFlaggedGeneric')
   switch (error.kind) {
     case 'network':
       return t('error.network')
@@ -35,6 +40,7 @@ const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, 'instagram'],
   [/(^|\.)tiktok\.com$/, 'tiktok'],
   [/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/, 'facebook'],
+  [/(^|\.)(x\.com|twitter\.com)$/, 'x'],
 ]
 
 /** Best-effort platform from pasted text, for errors raised before the server tells us. */

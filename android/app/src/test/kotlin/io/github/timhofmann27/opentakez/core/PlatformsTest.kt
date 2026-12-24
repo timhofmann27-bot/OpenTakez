@@ -53,23 +53,37 @@ class PlatformsTest {
             "https://www.facebook.com/watch?v=1" to "facebook",
             "https://fb.watch/abc/" to "facebook",
             "https://fb.com/x" to "facebook",
+            "https://x.com/u/status/1" to "x",
+            "https://mobile.twitter.com/u/status/1" to "x",
+            "https://netflix.com/watch" to "web",
             "https://soundcloud.com/artist/track" to "soundcloud",
             "https://on.soundcloud.com/abc" to "soundcloud",
+            "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT" to "spotify",
+            "https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3" to "spotify",
+            "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" to "spotify",
+            "https://open.spotify.com/intl-de/track/4cOdK2wGLETKBW3PvgPWqT?si=abc" to "spotify",
         )
         expected.forEach { (url, platform) -> assertEquals(url, platform, Platforms.platformOf(url)) }
     }
 
     @Test
-    fun `unknown hosts have no platform`() {
-        assertNull(Platforms.platformOf("https://example.com/watch"))
+    fun `unknown public hosts fall back to the web catch-all`() {
+        assertEquals("web", Platforms.platformOf("https://example.com/watch"))
+        assertEquals("web", Platforms.platformOf("http://example.com/watch"))
         assertNull(Platforms.platformOf("https://youtube.com:444/watch"))
         assertNull(Platforms.platformOf("javascript:alert(1)"))
     }
 
     @Test
-    fun `there are exactly the five platforms`() {
+    fun `the web catch-all accepts any https thumbnail`() {
+        assertEquals("https://cdn.example.com/a.jpg", Platforms.trustedThumbnail("https://cdn.example.com/a.jpg", "web"))
+        assertNull(Platforms.trustedThumbnail("http://cdn.example.com/a.jpg", "web"))
+    }
+
+    @Test
+    fun `there are exactly the named platforms`() {
         assertEquals(
-            setOf("youtube", "tiktok", "instagram", "facebook", "soundcloud"),
+            setOf("youtube", "tiktok", "instagram", "facebook", "soundcloud", "spotify", "x"),
             Platforms.names.toSet(),
         )
     }
@@ -99,6 +113,7 @@ class PlatformsTest {
         assertNotNull(Platforms.trustedThumbnail("https://scontent.xx.fbcdn.net/a.jpg", "facebook"))
         assertNotNull(Platforms.trustedThumbnail("https://yt3.ggpht.com/a.jpg", "youtube"))
         assertNotNull(Platforms.trustedThumbnail("https://i1.sndcdn.com/a.jpg", "soundcloud"))
+        assertNotNull(Platforms.trustedThumbnail("https://image-cdn-fa.spotifycdn.com/a.jpg", "spotify"))
     }
 
     @Test

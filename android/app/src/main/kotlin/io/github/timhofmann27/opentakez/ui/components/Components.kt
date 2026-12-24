@@ -1,6 +1,7 @@
 package io.github.timhofmann27.opentakez.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,7 @@ fun Modifier.minTouchTarget(): Modifier = heightIn(min = MinTouchTarget)
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.headlineLarge,
         modifier = modifier.semantics { heading() },
     )
 }
@@ -89,13 +90,19 @@ fun ErrorBanner(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun PlatformChip(platform: String, modifier: Modifier = Modifier) {
+    ChipLabel(platformName(platform), modifier)
+}
+
+/** A pill with a raw label, for texts that aren't a platform name (e.g. "Any site"). */
+@Composable
+fun ChipLabel(label: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Text(
-            text = platformName(platform),
+            text = label,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
@@ -112,8 +119,9 @@ fun Thumbnail(url: String?, kind: MediaKind, modifier: Modifier = Modifier) {
     }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

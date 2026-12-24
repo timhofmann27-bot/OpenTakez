@@ -10,6 +10,7 @@ from app.main import app
 from app.providers import Providers
 from app.providers.base import (
     VIDEO_OPTIONS,
+    Cancelled,
     DownloadOption,
     MediaInfo,
     MediaKind,
@@ -46,11 +47,21 @@ class FakeProvider:
         )
 
     def download(
-        self, url: str, option: DownloadOption, out_dir: Path, on_progress: ProgressCallback
+        self,
+        url: str,
+        option: DownloadOption,
+        out_dir: Path,
+        on_progress: ProgressCallback,
+        cancel: threading.Event | None = None,
     ) -> list[Path]:
         on_progress(Progress(phase="downloading", fraction=0.5))
         if self.gate:
-            self.gate.wait(timeout=5)
+            # Held until the test releases the download or the job is cancelled.
+            deadline = time.monotonic() + 5
+            while not self.gate.is_set() and time.monotonic() < deadline:
+                if cancel is not None and cancel.is_set():
+                    raise Cancelled
+                time.sleep(0.01)
         if self.error:
             raise ProviderError(self.error, code=self.error_code)
         paths = []
