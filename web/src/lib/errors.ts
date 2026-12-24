@@ -40,6 +40,7 @@ const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, 'instagram'],
   [/(^|\.)tiktok\.com$/, 'tiktok'],
   [/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/, 'facebook'],
+  [/(^|\.)(x\.com|twitter\.com)$/, 'x'],
 ]
 
 /** Best-effort platform from pasted text, for errors raised before the server tells us. */

@@ -161,3 +161,26 @@ def test_soundcloud_profile_is_rejected_but_set_resolves():
         provider.resolve("https://soundcloud.com/garyvee")
     set_url = "https://soundcloud.com/the-concept-band/sets/the-royal-concept-ep"
     assert provider.resolve(set_url).kind == MediaKind.AUDIO
+
+
+def test_x_video_download(tmp_path):
+    url = "https://x.com/captainamerica/status/719944021058060289"
+    provider = default_providers().for_url(url)
+
+    info = provider.resolve(url)
+    [file] = provider.download(url, DownloadOption.VIDEO_BEST, tmp_path, lambda _: None)
+
+    assert (info.platform, info.kind) == ("x", MediaKind.VIDEO)
+    assert "video" in {kind for kind, _ in streams(file)}
+
+
+def test_x_photo_download(tmp_path):
+    url = "https://x.com/perrypumas/status/894001459754180609"
+    provider = default_providers().for_url(url)
+
+    info = provider.resolve(url)
+    files = provider.download(url, DownloadOption.IMAGE_ORIGINAL, tmp_path, lambda _: None)
+
+    assert (info.platform, info.kind, info.item_count) == ("x", MediaKind.IMAGE, 4)
+    assert info.uploader == "perrypumas"
+    assert [f.name for f in files] == [f"00{n}_894001459754180609.jpg" for n in range(1, 5)]

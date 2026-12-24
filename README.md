@@ -50,7 +50,7 @@ download can be cancelled; a step that runs ffmpeg (merging, converting) finishe
 
 ### Logins (cookies)
 
-Instagram posts, and some TikTok and Facebook content, can only be loaded while logged in. You
+Instagram posts, and some TikTok, Facebook, and X content, can only be loaded while logged in. You
 can give the server a login session as a `cookies.txt` file (Settings → Logins in the app):
 
 1. Log in to the site in a desktop browser.

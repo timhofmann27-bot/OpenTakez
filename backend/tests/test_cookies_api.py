@@ -23,7 +23,7 @@ def ck(tmp_path, monkeypatch):
 def test_list_put_delete(ck):
     r = ck.get("/api/cookies")
     assert r.status_code == 200
-    assert {s["platform"] for s in r.json()} == {"instagram", "tiktok", "facebook"}
+    assert {s["platform"] for s in r.json()} == {"instagram", "tiktok", "facebook", "x"}
     assert not any(s["present"] for s in r.json())
 
     r = ck.put("/api/cookies/instagram", content=GOOD, headers=HDR)
@@ -99,7 +99,7 @@ def test_no_value_leaks(ck, caplog):
 
 def test_health_lists_cookie_platforms_and_gallery_dl(ck):
     body = ck.get("/api/health").json()
-    assert set(body["cookie_platforms"]) == {"instagram", "tiktok", "facebook"}
+    assert set(body["cookie_platforms"]) == {"instagram", "tiktok", "facebook", "x"}
     assert "gallery_dl" in body  # version string, or null when not installed
     assert body["gallery_dl"] is None or isinstance(body["gallery_dl"], str)
 

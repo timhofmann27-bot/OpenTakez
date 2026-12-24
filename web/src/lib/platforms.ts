@@ -5,6 +5,7 @@ const names: Record<string, string> = {
   instagram: 'Instagram',
   facebook: 'Facebook',
   spotify: 'Spotify',
+  x: 'X',
   web: 'Web',
 }
 

@@ -3,7 +3,7 @@ package io.github.timhofmann27.opentakez.core
 import java.net.URI
 import java.net.URISyntaxException
 
-/** The six platforms of backend/app/urls.py and backend/app/providers/__init__.py. */
+/** The named platforms of backend/app/urls.py and backend/app/providers/__init__.py. */
 object Platforms {
     class Info(val name: String, val domains: List<String>, val thumbnailHosts: List<String>)
 
@@ -25,6 +25,7 @@ object Platforms {
         Info("instagram", listOf("instagram.com"), metaCdn),
         Info("facebook", listOf("facebook.com", "fb.watch", "fb.com"), metaCdn),
         Info("soundcloud", listOf("soundcloud.com"), listOf("sndcdn.com")),
+        Info("x", listOf("x.com", "twitter.com"), listOf("twimg.com")),
         // Spotify is metadata only; matching and the actual audio come from the server.
         Info("spotify", listOf("spotify.com"), listOf("spotifycdn.com")),
     )

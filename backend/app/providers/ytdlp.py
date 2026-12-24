@@ -44,6 +44,8 @@ _AUDIO_ONLY_EXTRACTORS = {"Soundcloud"}
 _LOGIN_HINTS = (
     "login required",
     "log in",
+    "requires authentication",
+    "not authorized to view",
     "registered users",
     "not granting access",
     "empty media response",

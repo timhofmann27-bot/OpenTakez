@@ -22,6 +22,7 @@ COOKIE_PLATFORMS: dict[str, list[str]] = {
     "instagram": ["instagram.com"],
     "tiktok": ["tiktok.com"],
     "facebook": ["facebook.com", "fb.com", "fb.watch"],
+    "x": ["x.com", "twitter.com"],
 }
 
 

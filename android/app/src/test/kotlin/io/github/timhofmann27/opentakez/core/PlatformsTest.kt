@@ -53,6 +53,9 @@ class PlatformsTest {
             "https://www.facebook.com/watch?v=1" to "facebook",
             "https://fb.watch/abc/" to "facebook",
             "https://fb.com/x" to "facebook",
+            "https://x.com/u/status/1" to "x",
+            "https://mobile.twitter.com/u/status/1" to "x",
+            "https://netflix.com/watch" to "web",
             "https://soundcloud.com/artist/track" to "soundcloud",
             "https://on.soundcloud.com/abc" to "soundcloud",
             "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT" to "spotify",
@@ -78,9 +81,9 @@ class PlatformsTest {
     }
 
     @Test
-    fun `there are exactly the six platforms`() {
+    fun `there are exactly the named platforms`() {
         assertEquals(
-            setOf("youtube", "tiktok", "instagram", "facebook", "soundcloud", "spotify"),
+            setOf("youtube", "tiktok", "instagram", "facebook", "soundcloud", "spotify", "x"),
             Platforms.names.toSet(),
         )
     }

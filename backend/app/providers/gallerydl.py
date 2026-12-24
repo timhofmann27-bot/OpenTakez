@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 OUTPUT_CAP = 5 * 1024 * 1024
 TITLE_MAX = 120
 # Zero-padded so the files sort in post order. `num` counts files within the post.
-FILENAME_FORMAT = "{num:>03}_{id}.{extension}"
+FILENAME_FORMAT = "{num:>03}_{id|tweet_id}.{extension}"
 
 # Phrases only: stderr also contains URLs, so a bare "login" or "401" would match those.
 _LOGIN_RE = re.compile(
@@ -350,7 +350,7 @@ class GalleryDlProvider:
         )
 
     def _title(self, meta: dict[str, Any]) -> str:
-        for key in ("description", "caption", "title", "desc"):
+        for key in ("description", "caption", "title", "desc", "content"):
             value = meta.get(key)
             if isinstance(value, str) and value.strip():
                 text = " ".join(value.split())
@@ -415,7 +415,7 @@ def _uploader(meta: dict[str, Any]) -> str | None:
     for key in ("user", "author", "owner"):
         user = meta.get(key)
         if isinstance(user, dict):
-            for sub in ("username", "uniqueId", "nickname"):
+            for sub in ("username", "uniqueId", "nickname", "name"):
                 if isinstance(user.get(sub), str) and user[sub]:
                     return user[sub]
     return None

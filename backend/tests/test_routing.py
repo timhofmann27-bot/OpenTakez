@@ -55,6 +55,9 @@ def route(url, store=None):
         ("https://music.youtube.com/watch?v=abc", ("youtube", "yt-dlp")),
         ("https://soundcloud.com/artist/track", ("soundcloud", "yt-dlp")),
         ("https://on.soundcloud.com/abc", ("soundcloud", "yt-dlp")),
+        ("https://x.com/u/status/1?s=20", ("x", "yt-dlp")),
+        ("https://mobile.twitter.com/u/status/1", ("x", "yt-dlp")),
+        ("https://netflix.com/u/status/1", ("web", "yt-dlp")),
     ],
 )
 def test_routing_without_cookies(url, expected):
@@ -144,6 +147,7 @@ def test_platforms_are_listed_once_in_order():
         "facebook",
         "youtube",
         "soundcloud",
+        "x",
         "web",
     ]
 

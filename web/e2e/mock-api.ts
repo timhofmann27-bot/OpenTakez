@@ -114,7 +114,7 @@ export async function mockApi(page: Page, overrides: Partial<Mock> = {}): Promis
     media: MEDIA,
     resolveError: null,
     result: { files: ['Never Gonna Test You Up.mp3'] },
-    cookies: Object.fromEntries(['instagram', 'tiktok', 'facebook'].map((p) => [p, emptyCookie(p)])),
+    cookies: Object.fromEntries(['instagram', 'tiktok', 'facebook', 'x'].map((p) => [p, emptyCookie(p)])),
     cookiePuts: [],
     cookieDropped: 0,
     jobLookup: 'ok',

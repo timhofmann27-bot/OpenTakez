@@ -48,6 +48,8 @@ describe('errorMessage', () => {
     expect(guessPlatform('look https://www.instagram.com/p/abc/')).toBe('instagram')
     expect(guessPlatform('https://vm.tiktok.com/xyz')).toBe('tiktok')
     expect(guessPlatform('https://fb.watch/abc')).toBe('facebook')
+    expect(guessPlatform('https://x.com/u/status/1')).toBe('x')
+    expect(guessPlatform('https://netflix.com/watch')).toBe('')
     expect(guessPlatform('https://notinstagram.com/x')).toBe('')
     expect(guessPlatform('no link')).toBe('')
   })

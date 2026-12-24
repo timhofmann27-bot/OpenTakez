@@ -50,5 +50,5 @@ Not scheduled; contributions welcome.
 - Per-user tokens (with names, so they can be revoked one by one) instead of one shared token.
 - Notifications when a download finishes (Web Push).
 - Persist jobs across restarts.
-- More platforms that yt-dlp or gallery-dl already support (X/Twitter, Reddit, Vimeo, Bandcamp).
+- More platforms that yt-dlp or gallery-dl already support (Reddit, Vimeo, Bandcamp).
 - Subtitles and chapter metadata.

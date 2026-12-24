@@ -14,6 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   extractor — on the server and on the device. On the server, internal addresses (localhost,
   LAN, IP ranges) and ports are still refused, and photo posts and Spotify links still need
   the server.
+- X (Twitter): videos and photo posts from public posts. Photo posts need the server.
+  Protected and age-restricted posts work with a login (Settings → Logins).
 - Spotify links: a link to a Spotify track, album, or playlist downloads **without taking any
   audio from Spotify**. The server reads the public embed-page metadata (no account or API
   key), matches the recording on YouTube Music by title, artists, and duration, and tags the

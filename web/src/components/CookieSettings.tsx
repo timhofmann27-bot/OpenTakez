@@ -7,7 +7,7 @@ import type { CookieStatus } from '../lib/types'
 import { PlatformChip } from './PlatformChip'
 import { platformName } from '../lib/platforms'
 
-const COOKIE_PLATFORMS = ['instagram', 'tiktok', 'facebook'] as const
+const COOKIE_PLATFORMS = ['instagram', 'tiktok', 'facebook', 'x'] as const
 /** Bigger than any real cookies.txt; mirrors the server's limit. */
 const MAX_COOKIE_BYTES = 256 * 1024
 
